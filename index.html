@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HKBK AcademiQ — Student Performance Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --maroon:#7B1E2E;--maroon2:#5C1522;--maroon3:#9B2D3F;
+  --gold:#C9913A;--gold2:#E8AD52;--gold3:#F5D08A;
+  --navy:#1A1F36;--navy2:#252B45;
+  --ink:#1a1a1a;--ink2:#374151;--ink3:#6b7280;--ink4:#9ca3af;
+  --bg:#F8F6F1;--card:#FFFFFF;--card2:#FDFCFA;
+  --border:#E8E3DC;--border2:#F0EDE8;
+  --red:#B91C1C;--red-l:#FEF2F2;--red-m:#FEE2E2;--red-b:#FCA5A5;
+  --amber:#92400E;--amber-l:#FFFBEB;--amber-b:#F59E0B;
+  --green:#14532D;--green-l:#F0FDF4;--green-m:#BBF7D0;--green-b:#16A34A;
+  --gold-cat:#78350F;--gold-cat-l:#FEFCE8;--gold-cat-m:#FDE68A;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.05);
+  --shadow2:0 8px 32px rgba(123,30,46,.12);
+  --r:10px;--r2:6px;
+}
+body{background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.6;min-height:100vh}
+
+/* ═══ SCREENS ═══════════════════════════════════════════ */
+.screen{display:none}
+.screen.active{display:block}
+#loginScreen{display:flex;position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#4A0E1A 0%,#7B1E2E 40%,#2C1810 100%);align-items:center;justify-content:center;padding:1rem}
+
+/* ═══ COLLEGE HEADER ════════════════════════════════════ */
+.college-header{background:linear-gradient(135deg,var(--maroon2) 0%,var(--maroon) 60%,#8B2535 100%);color:#fff;padding:.875rem 2rem;display:flex;align-items:center;gap:1.25rem;border-bottom:3px solid var(--gold)}
+.college-logo{width:64px;height:64px;flex-shrink:0;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Libre Baskerville',serif;font-size:18px;font-weight:700;color:var(--maroon);border:2px solid var(--gold);overflow:hidden}
+.college-logo img{width:100%;height:100%;object-fit:cover}
+.college-info{flex:1}
+.college-name{font-family:'Libre Baskerville',serif;font-size:1.3rem;font-weight:700;color:#fff;line-height:1.2;letter-spacing:.01em}
+.college-sub{font-size:12px;color:rgba(255,255,255,.7);margin-top:2px}
+.college-addr{font-size:11px;color:rgba(255,255,255,.55);margin-top:1px}
+.college-right{text-align:right}
+.college-portal-name{font-family:'Libre Baskerville',serif;font-size:1.1rem;color:var(--gold2);font-style:italic}
+.college-portal-sub{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+.gold-bar{height:4px;background:linear-gradient(90deg,var(--maroon) 0%,var(--gold) 30%,var(--gold2) 50%,var(--gold) 70%,var(--maroon) 100%)}
+
+/* ═══ APP BAR ════════════════════════════════════════════ */
+.app-bar{background:var(--navy);color:#fff;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;position:sticky;top:0;z-index:200}
+.app-bar-left{display:flex;align-items:center;gap:1rem}
+.app-nav{display:flex;gap:.25rem}
+.nav-btn{background:transparent;border:none;color:rgba(255,255,255,.6);font-size:13px;font-weight:600;padding:6px 14px;border-radius:20px;cursor:pointer;transition:all .15s;font-family:inherit;display:flex;align-items:center;gap:6px}
+.nav-btn:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav-btn.active{background:rgba(201,145,58,.2);color:var(--gold2)}
+.app-bar-right{display:flex;align-items:center;gap:.875rem}
+.user-chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:4px 12px 4px 6px}
+.user-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;background:var(--maroon)}
+.user-nm{font-size:12.5px;font-weight:600;color:#fff}
+.user-rl{font-size:10px;color:rgba(255,255,255,.4)}
+.signout-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.65);font-size:12px;padding:4px 12px;border-radius:6px;cursor:pointer;font-family:inherit;transition:all .15s}
+.signout-btn:hover{background:rgba(255,255,255,.18);color:#fff}
+
+/* ═══ LOGIN ══════════════════════════════════════════════ */
+.login-box{background:#fff;border-radius:16px;padding:2.5rem;width:100%;max-width:440px;box-shadow:0 32px 80px rgba(0,0,0,.5)}
+.login-college{text-align:center;margin-bottom:1.75rem;padding-bottom:1.75rem;border-bottom:1px solid var(--border2)}
+.login-college-logo{width:72px;height:72px;margin:0 auto .75rem;background:linear-gradient(135deg,var(--maroon2),var(--maroon));border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Libre Baskerville',serif;font-size:22px;font-weight:700;color:#fff;border:2px solid var(--gold)}
+.login-college-name{font-family:'Libre Baskerville',serif;font-size:1rem;font-weight:700;color:var(--maroon);line-height:1.3}
+.login-college-addr{font-size:11px;color:var(--ink3);margin-top:3px}
+.login-title{font-family:'Libre Baskerville',serif;font-size:1.15rem;color:var(--navy);margin-bottom:1.5rem}
+.lfg{display:flex;flex-direction:column;gap:5px;margin-bottom:1rem}
+.lfg label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3)}
+.lfg input{height:44px;border:1.5px solid var(--border);border-radius:var(--r2);padding:0 14px;font-size:14px;color:var(--ink);background:var(--card2);outline:none;transition:border-color .15s,box-shadow .15s;width:100%;font-family:inherit}
+.lfg input:focus{border-color:var(--maroon);box-shadow:0 0 0 3px rgba(123,30,46,.1)}
+.login-btn{width:100%;height:46px;background:var(--maroon);color:#fff;border:none;border-radius:var(--r2);font-size:15px;font-weight:700;cursor:pointer;margin-top:.25rem;transition:all .15s;font-family:inherit;letter-spacing:.02em}
+.login-btn:hover{background:var(--maroon2);box-shadow:0 6px 20px rgba(123,30,46,.4)}
+.login-err{background:var(--red-l);border:1px solid var(--red-b);border-radius:var(--r2);padding:.625rem .875rem;font-size:12.5px;color:var(--red);margin-top:.75rem;display:none}
+.login-hint{margin-top:1.25rem;font-size:12px;color:var(--ink3);text-align:center}
+
+/* ═══ WRAP ════════════════════════════════════════════════ */
+.wrap{max-width:1200px;margin:0 auto;padding:2rem 1.5rem}
+
+/* ═══ DASHBOARD ══════════════════════════════════════════ */
+.dash-welcome{background:linear-gradient(135deg,var(--maroon2) 0%,var(--maroon) 100%);color:#fff;border-radius:var(--r);padding:1.75rem 2rem;margin-bottom:1.5rem;position:relative;overflow:hidden}
+.dash-welcome::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;background:rgba(201,145,58,.1);border-radius:50%}
+.dash-welcome::after{content:'';position:absolute;bottom:-60px;left:-20px;width:160px;height:160px;background:rgba(255,255,255,.04);border-radius:50%}
+.dash-welcome h2{font-family:'Libre Baskerville',serif;font-size:1.5rem;margin-bottom:.25rem}
+.dash-welcome p{color:rgba(255,255,255,.65);font-size:13.5px}
+.dash-welcome-meta{display:flex;gap:1.5rem;margin-top:.875rem;flex-wrap:wrap}
+.dash-welcome-meta span{font-size:12px;color:rgba(255,255,255,.5)}
+.dash-welcome-meta strong{color:var(--gold2)}
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+.dash-tile{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:1.25rem;text-align:center;box-shadow:var(--shadow)}
+.dash-tile-num{font-family:'Libre Baskerville',serif;font-size:2.2rem;line-height:1;margin-bottom:.25rem}
+.dash-tile-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.dash-tile-sub{font-size:11px;color:var(--ink3);margin-top:3px}
+.c-maroon{color:var(--maroon)}.c-gold{color:var(--gold)}.c-green{color:var(--green)}.c-navy{color:var(--navy)}
+
+.quick-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem}
+.qa-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:1.25rem;cursor:pointer;transition:all .2s;box-shadow:var(--shadow);text-align:center}
+.qa-card:hover{box-shadow:var(--shadow2);transform:translateY(-2px);border-color:var(--maroon)}
+.qa-icon{font-size:2rem;margin-bottom:.625rem;display:block}
+.qa-title{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:.25rem}
+.qa-sub{font-size:12px;color:var(--ink3);line-height:1.4}
+
+/* ═══ CARD ════════════════════════════════════════════════ */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.75rem;box-shadow:var(--shadow);margin-bottom:1.5rem}
+.card-hd{font-family:'Libre Baskerville',serif;font-size:1.1rem;color:var(--navy);margin-bottom:.2rem}
+.card-sub{font-size:12.5px;color:var(--ink3);margin-bottom:1.25rem}
+
+/* ═══ NOTICE ═════════════════════════════════════════════ */
+.notice{background:#fffbeb;border:1px solid #fde68a;border-radius:var(--r2);padding:.75rem 1rem;font-size:12.5px;color:var(--amber);margin-bottom:1.25rem}
+.info-box{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:var(--r2);padding:.75rem 1rem;font-size:12.5px;color:#1E40AF;margin-bottom:1.25rem}
+.sec-lbl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--ink4);margin:1.25rem 0 .6rem;display:flex;align-items:center;gap:8px}
+.sec-lbl::after{content:'';flex:1;height:1px;background:var(--border2)}
+
+/* ═══ FORM ════════════════════════════════════════════════ */
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:.875rem;margin-bottom:.875rem}
+.frow-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.875rem;margin-bottom:.875rem}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3)}
+input,select,textarea{border:1px solid var(--border);border-radius:var(--r2);padding:0 12px;font-family:inherit;font-size:13.5px;color:var(--ink);background:var(--card2);outline:none;transition:border-color .15s,box-shadow .15s;width:100%}
+input,select{height:40px}
+textarea{padding:10px 12px;resize:vertical;min-height:100px;line-height:1.5}
+input:focus,select:focus,textarea:focus{border-color:var(--maroon);box-shadow:0 0 0 3px rgba(123,30,46,.1)}
+
+/* ═══ IA TOGGLE ══════════════════════════════════════════ */
+.ia-toggle{display:flex;gap:.875rem;margin-bottom:1.25rem}
+.ia-opt{flex:1;border:2px solid var(--border);border-radius:var(--r2);padding:1rem;cursor:pointer;transition:all .2s;text-align:center;background:var(--card2)}
+.ia-opt.selected{border-color:var(--maroon);background:rgba(123,30,46,.05)}
+.ia-opt h4{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:.25rem}
+.ia-opt p{font-size:11.5px;color:var(--ink3)}
+.ia-opt.selected h4{color:var(--maroon)}
+
+/* ═══ FACTORS ════════════════════════════════════════════ */
+.factors-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:.875rem}
+.factor-card{background:var(--card2);border:1.5px solid var(--border);border-radius:var(--r2);padding:1rem;transition:all .2s}
+.factor-card.on{border-color:var(--green-b);background:var(--green-l)}
+.factor-card.off{opacity:.55}
+.factor-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+.factor-title{font-size:13px;font-weight:700;color:var(--ink2)}
+.factor-desc{font-size:11.5px;color:var(--ink3);line-height:1.4}
+.factor-inputs{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.625rem}
+.factor-inputs input{height:34px;font-size:12.5px}
+.factor-inputs label{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--ink3);display:block;margin-bottom:2px}
+.toggle{position:relative;display:inline-flex;align-items:center;cursor:pointer;gap:8px}
+.toggle input{width:0;height:0;opacity:0;position:absolute}
+.toggle-track{width:40px;height:22px;background:#d1d5db;border-radius:11px;position:relative;transition:background .2s;flex-shrink:0}
+.toggle input:checked~.toggle-track{background:var(--green-b)}
+.toggle-thumb{position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle input:checked~.toggle-track .toggle-thumb{left:21px}
+.toggle-lbl{font-size:12px;font-weight:700;color:var(--ink3)}
+
+/* ═══ THRESH ═════════════════════════════════════════════ */
+.thresh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.875rem}
+.tbox{background:var(--card2);border:1px solid var(--border2);border-radius:var(--r2);padding:.875rem 1rem}
+.tbox label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);display:block;margin-bottom:6px}
+.mini-row{display:flex;gap:5px}.mini-row input{flex:1;height:34px}
+
+/* ═══ CLASSIFICATION ═════════════════════════════════════ */
+.cls-builder{background:var(--card2);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem;margin-top:.75rem}
+.cls-hd{font-size:12.5px;font-weight:700;color:var(--ink2);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.cls-grid-hdr{display:grid;grid-template-columns:155px 1fr 1fr 1fr 1fr;gap:.75rem;margin-bottom:.4rem}
+.cls-col-hd{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink4);text-align:center}
+.cls-rows{display:flex;flex-direction:column;gap:.75rem}
+.cls-row{display:grid;grid-template-columns:155px 1fr 1fr 1fr 1fr;gap:.75rem;align-items:center}
+.cls-row-lbl{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.cls-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.cls-row input{height:34px;font-size:12.5px}
+.cls-logic{font-size:11.5px;color:var(--ink3)}
+
+/* ═══ UPLOAD ═════════════════════════════════════════════ */
+.upload-zone{border:2px dashed var(--border);border-radius:var(--r);padding:2rem;text-align:center;cursor:pointer;transition:all .2s;background:var(--card2);position:relative;overflow:hidden}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--maroon);background:rgba(123,30,46,.03)}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.uz-icon{font-size:2rem;display:block;margin-bottom:.5rem}
+.upload-zone h3{font-size:15px;font-weight:700;margin-bottom:.25rem;color:var(--ink2)}
+.upload-zone p{font-size:12px;color:var(--ink3)}
+.fname{margin-top:.5rem;font-size:12.5px;font-weight:700;color:var(--green)}
+.col-map{background:var(--card2);border:1px solid var(--border2);border-radius:var(--r2);padding:1rem;margin-top:.875rem}
+.col-map h4{font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:.75rem}
+.cg{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
+.cg select,.cg input{height:34px;font-size:12px}
+
+/* CLASS TEACHER MULTI-SUBJECT TEMPLATE */
+.ct-template{background:var(--card2);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem;margin-bottom:1rem}
+.ct-template-hd{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:.625rem}
+.ct-subjects{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem}
+.ct-sub{background:#fff;border:1px solid var(--border2);border-radius:5px;padding:.5rem .75rem;font-size:12px;color:var(--ink2);text-align:center}
+.ct-sub-code{font-size:10px;color:var(--ink3);margin-top:2px}
+
+/* ═══ BTNS ════════════════════════════════════════════════ */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;border-radius:var(--r2);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;transition:all .15s;border:none;white-space:nowrap}
+.btn-primary{background:var(--maroon);color:#fff}
+.btn-primary:hover{background:var(--maroon2);transform:translateY(-1px);box-shadow:0 4px 16px rgba(123,30,46,.35)}
+.btn-primary:disabled{background:var(--ink3);cursor:not-allowed;transform:none;box-shadow:none}
+.btn-outline{background:transparent;color:var(--ink2);border:1px solid var(--border)}
+.btn-outline:hover{background:var(--card2)}
+.btn-word{background:var(--navy);color:#fff}
+.btn-word:hover{background:#1A1F36;transform:translateY(-1px)}
+.btn-gold{background:var(--gold);color:#fff}
+.btn-gold:hover{background:#B8821F}
+.btn-sm{padding:6px 12px;font-size:12px}
+
+/* ═══ LOADING ════════════════════════════════════════════ */
+.loading-wrap{text-align:center;padding:3rem 2rem}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--maroon);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 1.25rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lsteps{list-style:none;display:flex;flex-direction:column;gap:7px;max-width:280px;margin:.875rem auto 0;text-align:left}
+.lsteps li{font-size:13px;color:var(--ink3);padding:5px 10px;border-radius:5px;transition:all .3s}
+.lsteps li.active{color:var(--maroon);font-weight:700;background:rgba(123,30,46,.06)}
+.lsteps li.done{color:var(--green)}
+.lsteps li.done::before{content:"✓  "}
+
+/* ═══ REPORT ═════════════════════════════════════════════ */
+.rpt-hdr{background:linear-gradient(135deg,var(--maroon2) 0%,var(--maroon) 100%);color:#fff;border-radius:var(--r) var(--r) 0 0;padding:1.75rem 2rem}
+.rpt-hdr h2{font-family:'Libre Baskerville',serif;font-size:1.5rem;margin-bottom:.25rem}
+.rpt-hdr p{color:rgba(255,255,255,.45);font-size:12.5px}
+.rpt-hdr-college{font-size:11px;color:rgba(255,255,255,.4);margin-bottom:.5rem}
+.rpt-meta{display:flex;flex-wrap:wrap;gap:1.5rem;margin-top:.875rem}
+.rpt-meta span{font-size:12px;color:rgba(255,255,255,.45)}
+.rpt-meta strong{color:var(--gold2)}
+.sum-strip{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--border2)}
+.sum-tile{background:var(--card);padding:1.25rem;text-align:center;border-right:1px solid var(--border2)}
+.sum-tile:last-child{border-right:none}
+.sum-num{font-family:'Libre Baskerville',serif;font-size:2.4rem;line-height:1;margin-bottom:.25rem}
+.sum-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.sum-sub{font-size:11px;color:var(--ink3);margin-top:3px}
+.c-r{color:var(--red)}.c-a{color:var(--amber)}.c-g{color:var(--green)}.c-go{color:var(--gold-cat)}.c-b{color:#1d4ed8}
+.rpt-body{background:var(--card);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r) var(--r);padding:2rem}
+.rsec-hd{font-family:'Libre Baskerville',serif;font-size:1.15rem;color:var(--navy);margin:2rem 0 .75rem;padding-bottom:.5rem;border-bottom:2px solid var(--border2);display:flex;align-items:center;justify-content:space-between}
+.bdg{font-family:inherit;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+.b-r{background:var(--red-m);color:var(--red)}.b-a{background:#FDE68A;color:var(--amber)}.b-g{background:var(--green-m);color:var(--green)}.b-go{background:var(--gold-cat-m);color:var(--gold-cat)}.b-blue{background:#DBEAFE;color:#1E40AF}
+.al{border-radius:var(--r2);padding:.75rem 1rem;margin-bottom:1rem;font-size:13px;line-height:1.6}
+.al-r{background:var(--red-l);border-left:3px solid var(--red);color:#7F1D1D}
+.al-g{background:var(--green-l);border-left:3px solid var(--green-b);color:var(--green)}
+.al-a{background:var(--amber-l);border-left:3px solid var(--amber-b);color:var(--amber)}
+.al-b{background:#EFF6FF;border-left:3px solid #3B82F6;color:#1E40AF}
+
+/* ═══ TABLE ══════════════════════════════════════════════ */
+.tbl-wrap{overflow-x:auto;border-radius:var(--r2);border:1px solid var(--border2);margin-bottom:1rem}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead tr{background:var(--navy)}
+thead th{padding:9px 12px;font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:#fff;text-align:left;white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border2);transition:background .1s}
+tbody tr:nth-child(even){background:var(--card2)}
+tbody tr:hover{background:#f0f6ff}
+tbody td{padding:9px 12px;vertical-align:middle}
+.td-sl{font-weight:700;color:var(--ink3);text-align:center;width:36px}
+.td-name{font-weight:700;color:var(--ink)}
+.td-usn{font-size:11px;color:var(--ink3);font-family:'Courier New',monospace}
+.vr{color:var(--red);font-weight:700}.vg{color:var(--green);font-weight:700}.va{color:var(--amber);font-weight:700}
+.pbar{height:3px;background:var(--border2);border-radius:2px;overflow:hidden;margin-top:3px;width:52px}
+.pfill{height:100%;border-radius:2px}
+.fchip{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:3px;background:var(--red-m);color:var(--red);margin:1px 2px 1px 0;white-space:nowrap}
+.gchip{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:3px;background:var(--green-m);color:var(--green)}
+
+/* ═══ STUDENT CARD ════════════════════════════════════════ */
+.stu-cards{display:flex;flex-direction:column;gap:1.25rem;margin-top:.75rem}
+.stu-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.stu-hdr{display:flex;align-items:stretch;background:var(--navy);min-height:54px}
+.stu-id{padding:.875rem 1.25rem;flex:1;display:flex;align-items:center;gap:.875rem}
+.stu-sl{font-family:'Libre Baskerville',serif;font-size:1.5rem;color:rgba(255,255,255,.2);line-height:1;min-width:30px}
+.stu-nm{font-size:14px;font-weight:700;color:#fff;line-height:1.2}
+.stu-usn{font-size:11px;color:rgba(255,255,255,.4);font-family:'Courier New',monospace;margin-top:2px}
+.stu-cat-lbl{padding:.875rem 1.25rem;display:flex;align-items:center;font-size:12px;font-weight:700;min-width:140px;justify-content:center;text-align:center}
+.c-hr{background:#B91C1C;color:#fff}.c-lr{background:#B45309;color:#fff}.c-sf{background:#15803D;color:#fff}.c-tp{background:#B45309;color:#fff}
+.stu-scores{display:flex;border-bottom:1px solid var(--border2);flex-wrap:wrap}
+.score-box{flex:1;min-width:80px;padding:.875rem;text-align:center;border-right:1px solid var(--border2)}
+.score-box:last-child{border-right:none}
+.score-val{font-family:'Libre Baskerville',serif;font-size:1.35rem;line-height:1;margin-bottom:3px}
+.score-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3)}
+.stu-body{padding:1.25rem}
+.stu-defs{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.875rem}
+.def-tag{display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:4px;background:var(--red-l);color:var(--red);border:1px solid var(--red-b)}
+.ok-tag{display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:4px;background:var(--green-l);color:var(--green);border:1px solid var(--green-b)}
+.sugg-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3);margin-bottom:.5rem;margin-top:.25rem}
+.sugg-list{display:flex;flex-direction:column;gap:.5rem}
+.sugg-item{display:flex;gap:.75rem;background:var(--card2);border-radius:var(--r2);padding:.75rem 1rem;font-size:12.5px;color:var(--ink2);line-height:1.55;border-left:3px solid var(--border)}
+.sugg-item.pr{border-left-color:var(--red);background:var(--red-l)}
+.sugg-item.gd{border-left-color:var(--green-b);background:var(--green-l)}
+.sugg-n{font-family:'Libre Baskerville',serif;font-size:1rem;color:var(--maroon);opacity:.6;min-width:16px;line-height:1.3}
+
+/* ═══ CAT NAV ════════════════════════════════════════════ */
+.cat-nav{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.cat-btn{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:var(--card);font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s;color:var(--ink3);font-family:inherit}
+.cat-btn:hover{border-color:var(--maroon);color:var(--maroon)}
+.cat-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.action-bar{display:flex;gap:.75rem;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap}
+.action-bar-r{display:flex;gap:.75rem;flex-wrap:wrap}
+
+/* ═══ FEEDBACK ═══════════════════════════════════════════ */
+.feedback-form{display:flex;flex-direction:column;gap:1rem}
+.star-row{display:flex;gap:.5rem;margin-top:.25rem}
+.star{font-size:1.75rem;cursor:pointer;color:var(--border);transition:color .15s;line-height:1}
+.star.active,.star:hover{color:var(--gold)}
+.feedback-list{display:flex;flex-direction:column;gap:.875rem}
+.feedback-item{background:var(--card2);border:1px solid var(--border2);border-radius:var(--r2);padding:1rem}
+.feedback-item-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.35rem}
+.feedback-item-meta{font-size:11.5px;font-weight:600;color:var(--ink2)}
+.feedback-item-date{font-size:11px;color:var(--ink3)}
+.feedback-stars{color:var(--gold);font-size:13px}
+.feedback-item-msg{font-size:13px;color:var(--ink2);line-height:1.55}
+.empty-state{text-align:center;padding:2.5rem;color:var(--ink3);font-size:13px}
+
+/* ═══ MULTI-SUBJECT REPORT (Class Teacher) ════════════════ */
+.sub-tab-bar{display:flex;gap:0;border-bottom:2px solid var(--border2);margin-bottom:1.25rem;overflow-x:auto}
+.sub-tab{padding:.55rem 1.1rem;font-size:13px;font-weight:700;color:var(--ink3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all .15s;font-family:inherit}
+.sub-tab:hover{color:var(--ink)}
+.sub-tab.active{color:var(--maroon);border-bottom-color:var(--maroon)}
+
+/* ═══ USER CREDENTIALS SECTION ═══════════════════════════ */
+.creds-section{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.75rem;margin-bottom:1.5rem;box-shadow:var(--shadow)}
+.creds-section-hd{font-family:'Libre Baskerville',serif;font-size:1.1rem;color:var(--navy);margin-bottom:1.25rem;display:flex;align-items:center;gap:.75rem}
+.creds-group{margin-bottom:1.5rem}
+.creds-group-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--maroon);margin-bottom:.625rem;display:flex;align-items:center;gap:8px}
+.creds-group-title::after{content:'';flex:1;height:1px;background:rgba(123,30,46,.15)}
+.creds-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.cred-row{background:var(--card2);border:1px solid var(--border2);border-radius:5px;padding:.5rem .75rem;font-size:12px;display:flex;align-items:center;justify-content:space-between}
+.cred-user{font-weight:700;color:var(--ink2)}
+.cred-pass{font-family:'Courier New',monospace;font-size:11px;color:var(--ink3)}
+.cred-role{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px}
+.r-admin{background:#DBEAFE;color:#1E40AF}.r-hod{background:#EDE9FE;color:#5B21B6}
+.r-ct{background:#FEF3C7;color:#92400E}.r-fac{background:#D1FAE5;color:#065F46}
+
+@media(max-width:900px){.dash-grid{grid-template-columns:1fr 1fr}.quick-actions{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.frow,.frow-3{grid-template-columns:1fr}.factors-grid{grid-template-columns:1fr}.cg{grid-template-columns:1fr 1fr}.cls-row{grid-template-columns:1fr 1fr;gap:.5rem}.cls-grid-hdr{display:none}.creds-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){.dash-grid,.sum-strip,.quick-actions{grid-template-columns:1fr}}
+@keyframes pulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+
+/* ── Subject tabs ──────────────────────────────────────── */
+.pg-tabs{display:flex;border-bottom:2px solid var(--border2);margin-bottom:1.5rem;overflow-x:auto;gap:0}
+.pg-tab{padding:.6rem 1.2rem;font-size:13px;font-weight:700;color:var(--ink3);cursor:pointer;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;font-family:inherit;background:none;transition:all .15s}
+.pg-tab:hover{color:var(--navy)}
+.pg-tab.active{color:var(--maroon);border-bottom-color:var(--maroon)}
+.pg-tab.has-data::after{content:'✓';font-size:9px;margin-left:5px;color:var(--green-b);vertical-align:super}
+/* ── Subject picker cards ──────────────────────────────── */
+.subj-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.75rem;margin-bottom:1rem}
+.subj-card{background:var(--card);border:2px solid var(--border);border-radius:var(--r);padding:1rem 1.1rem;cursor:pointer;transition:all .18s;position:relative}
+.subj-card:hover{border-color:var(--maroon);box-shadow:var(--shadow2)}
+.subj-card.active-sub{border-color:var(--maroon);background:#FFF5F5;box-shadow:0 0 0 3px rgba(123,30,46,.15)}
+.subj-card.has-report{border-color:var(--gold);background:#FFFBEB}
+.subj-card.unconfigured{opacity:.4;cursor:not-allowed}
+.subj-num{font-family:'Libre Baskerville',serif;font-size:1.5rem;color:var(--maroon);opacity:.35;line-height:1;margin-bottom:.25rem}
+.subj-name{font-size:13px;font-weight:700;color:var(--navy);line-height:1.3;word-break:break-word}
+.subj-code{font-size:11px;color:var(--ink3);font-family:'Courier New',monospace;margin-top:3px}
+.subj-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;margin-top:6px;display:inline-block}
+.sb-none{background:var(--border2);color:var(--ink4)}
+.sb-cfg{background:#D1FAE5;color:#065F46}
+.sb-data{background:#DBEAFE;color:#1E40AF}
+.sb-locked{background:#FDE68A;color:#92400E}
+/* ── Section overview (HOD/Principal) ─────────────────── */
+.sec-overview-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+.sec-ov-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:1.25rem;cursor:pointer;transition:all .2s;box-shadow:var(--shadow)}
+.sec-ov-card:hover{box-shadow:var(--shadow2);border-color:var(--maroon);transform:translateY(-2px)}
+.sec-ov-id{font-family:'Libre Baskerville',serif;font-size:2.2rem;color:var(--maroon);line-height:1;margin-bottom:.3rem}
+.sec-ov-sub{font-size:12px;color:var(--ink3);margin-top:.25rem}
+/* ── Spreadsheet ───────────────────────────────────────── */
+.sheet-outer{border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;background:var(--card);margin-bottom:1rem}
+.sheet-toolbar{display:flex;align-items:center;gap:.5rem;padding:.6rem .875rem;background:#F8F7F4;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.sheet-toolbar .btn-sm{padding:5px 11px;font-size:12px}
+.sheet-stat{margin-left:auto;font-size:12px;color:var(--ink3);font-weight:600}
+.sheet-scroller{overflow:auto;max-height:440px}
+.sht{border-collapse:collapse;font-size:12.5px;min-width:100%}
+.sht th{background:#1A1F36;color:#fff;padding:7px 10px;font-size:11px;font-weight:700;letter-spacing:.04em;white-space:nowrap;position:sticky;top:0;z-index:10;border-right:1px solid rgba(255,255,255,.12);text-align:left}
+.sht th.rn{width:38px;text-align:center;background:#0F1220}
+.sht th.req-col{background:#7B1E2E}
+.sht th.opt-col{background:#2D4A7A}
+.sht td{border:1px solid #E5E7EB;padding:0;min-width:110px}
+.sht td.rn-td{background:#F3F4F6;color:#9CA3AF;font-size:11px;font-weight:700;text-align:center;min-width:38px;width:38px;border:1px solid #E5E7EB;position:sticky;left:0;z-index:5;padding:6px 4px}
+.sht tr:nth-child(even) td:not(.rn-td){background:#FAFAFA}
+.sht tr:hover td:not(.rn-td){background:#EEF4FF}
+.sht td input{width:100%;min-height:32px;border:none;outline:none;padding:5px 8px;font-family:inherit;font-size:12.5px;background:transparent;color:var(--ink);box-sizing:border-box}
+.sht td.cell-focus{outline:2.5px solid var(--maroon);outline-offset:-1px;z-index:6}
+.sht td.cell-err input{background:#FEF2F2}
+.sht td.cell-warn input{background:#FFFBEB}
+.sht td.cell-ok input{background:#F0FDF4}
+/* ── Stored badge ──────────────────────────────────────── */
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green-b);margin-right:4px;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+.stored-bdg{display:inline-flex;align-items:center;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:#D1FAE5;color:#065F46;margin-left:6px}
+/* ── Consolidated ──────────────────────────────────────── */
+.con-summary{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--border2);border-radius:var(--r);overflow:hidden;margin-bottom:1.25rem}
+.con-tile{padding:1.1rem;text-align:center;border-right:1px solid var(--border2);background:var(--card)}
+.con-tile:last-child{border-right:none}
+.con-n{font-family:'Libre Baskerville',serif;font-size:2.2rem;line-height:1;margin-bottom:.2rem}
+.con-l{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+@media(max-width:900px){.subj-grid{grid-template-columns:1fr 1fr}.sec-overview-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.subj-grid,.sec-overview-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+ <div><div class="login-box">
+  <div class="login-college">
+   <div class="login-college-logo" style="padding:0;overflow:hidden"><img src="data:image/jpeg;base64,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" style="width:100%;height:100%;object-fit:cover" alt="HKBK"></div>
+   <div class="login-college-name">HKBK College of Engineering</div>
+   <div class="login-college-addr">No.22/1, Nagawara, Bengaluru - 560045, Karnataka</div>
+  </div>
+  <div class="login-title">AcademiQ — Portal Sign In</div>
+  <div class="lfg"><label>Username</label><input type="text" id="lu" placeholder="e.g. ClassTeacher(A) or SubjectFaculty(N)" onkeydown="if(event.key==='Enter')doLogin()"></div>
+  <div class="lfg"><label>Password</label><input type="password" id="lp" placeholder="Your password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+  <button class="login-btn" onclick="doLogin()">Sign In to Portal</button>
+  <div class="login-err" id="loginErr">Incorrect username or password.</div>
+  <div class="login-hint">Contact your Class Teacher or Administrator for credentials.</div>
+ </div></div>
+</div>
+
+<!-- APP -->
+<div id="appShell" style="display:none">
+ <div class="college-header">
+  <div class="college-logo" style="padding:0;overflow:hidden"><img src="data:image/jpeg;base64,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" style="width:100%;height:100%;object-fit:cover" alt="HKBK"></div>
+  <div class="college-info">
+   <div class="college-name">HKBK College of Engineering</div>
+   <div class="college-sub">Approved by AICTE · Affiliated to VTU · Accredited by NBA &amp; NAAC</div>
+   <div class="college-addr">No.22/1, Nagawara, Bengaluru - 560045 · Ph: 080-23633724</div>
+  </div>
+  <div class="college-right">
+   <div class="college-portal-name">AcademiQ Portal</div>
+   <div class="college-portal-sub">Student Performance Intelligence System</div>
+  </div>
+ </div>
+ <div class="gold-bar"></div>
+
+ <div class="app-bar">
+  <div class="app-bar-left"><div class="app-nav">
+   <button class="nav-btn active" id="nb-dashboard"    onclick="showPage('dashboard')">🏠 Dashboard</button>
+   <button class="nav-btn" id="nb-setup"      onclick="showPage('setup')"      style="display:none">📚 Subject Setup</button>
+   <button class="nav-btn" id="nb-entry"      onclick="showPage('entry')"      style="display:none">📊 Data Entry</button>
+   <button class="nav-btn" id="nb-section"    onclick="showPage('section')"    style="display:none">🏫 Section View</button>
+   <button class="nav-btn" id="nb-allsec"     onclick="showPage('allsec')"     style="display:none">🌐 All Sections</button>
+   <button class="nav-btn" id="nb-credentials" onclick="showPage('credentials')" style="display:none">🔐 Credentials</button>
+   <button class="nav-btn" id="nb-feedback"   onclick="showPage('feedback')">💬 Feedback</button>
+  </div></div>
+  <div class="app-bar-right">
+   <div class="user-chip">
+    <div class="user-av" id="uAv"></div>
+    <div><div class="user-nm" id="uNm"></div><div class="user-rl" id="uRl"></div></div>
+   </div>
+   <button class="signout-btn" onclick="doLogout()">Sign Out</button>
+  </div>
+ </div>
+
+ <!-- DASHBOARD -->
+ <div id="page-dashboard" class="wrap screen active">
+  <div class="dash-welcome">
+   <h2 id="wMsg">Welcome back!</h2>
+   <p id="wSub">HKBK College of Engineering — Student Performance Intelligence Portal</p>
+   <div class="dash-welcome-meta">
+    <span>Role: <strong id="dRole"></strong></span>
+    <span>Section/Dept: <strong id="dDept"></strong></span>
+    <span>Date: <strong id="dDate"></strong></span>
+    <span>Acad. Year: <strong>2025-26</strong></span>
+   </div>
+  </div>
+  <div class="quick-actions" id="qaGrid"></div>
+  <div class="card"><div class="card-hd">How AcademiQ Works — Your Role</div><div id="roleFlow"></div></div>
+ </div>
+
+ <!-- SUBJECT SETUP — Class Teacher -->
+ <div id="page-setup" class="wrap screen">
+  <div class="card">
+   <div class="card-hd">📚 Subject Setup — Section <span id="setupSecLabel"></span></div>
+   <div class="card-sub">Define the 5 subjects for your section. Each tab is a paper — enter name and code, then Save.</div>
+   <div class="info-box">Once a Subject Faculty submits data for a subject, its name/code locks to protect report integrity.</div>
+   <!-- Section-level tabs: one per subject slot -->
+   <div class="pg-tabs" id="setupTabs"></div>
+   <div id="setupTabContent"></div>
+   <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:1rem">
+    <button class="btn btn-outline" onclick="resetSetup()">↺ Reset All</button>
+    <button class="btn btn-primary" onclick="saveSetup()">💾 Save Configuration</button>
+   </div>
+  </div>
+  <div class="card">
+   <div class="card-hd">⚙️ Section Settings</div>
+   <div class="frow">
+    <div class="fg"><label>Department / Branch</label><input type="text" id="ctDept" placeholder="e.g. Mechanical Engineering"></div>
+    <div class="fg"><label>Academic Year</label><input type="text" id="ctYear" value="2025-26"></div>
+   </div>
+   <div class="frow">
+    <div class="fg"><label>Semester</label><select id="ctSem">
+     <option>1st Semester</option><option selected>2nd Semester</option><option>3rd Semester</option>
+     <option>4th Semester</option><option>5th Semester</option><option>6th Semester</option>
+     <option>7th Semester</option><option>8th Semester</option>
+    </select></div>
+   </div>
+   <div style="display:flex;justify-content:flex-end">
+    <button class="btn btn-primary" onclick="saveSecSettings()">💾 Save Settings</button>
+   </div>
+  </div>
+ </div>
+
+ <!-- DATA ENTRY — Subject Faculty -->
+ <div id="page-entry" class="wrap screen">
+  <!-- Step 1: pick subject -->
+  <div class="card" id="pickerCard">
+   <div class="card-hd">📋 Step 1 — Select Your Subject</div>
+   <div class="card-sub">Click the subject you teach. The Class Teacher has configured these for your section.</div>
+   <div id="pickerGrid" class="subj-grid"></div>
+   <div id="pickerMsg" class="notice" style="display:none"></div>
+  </div>
+  <!-- Step 2: config + spreadsheet -->
+  <div id="entryArea" style="display:none">
+   <div class="card">
+    <div class="card-hd" id="entryTitle">📊 Step 2 — Enter Student Data</div>
+    <div id="entrySubBadge" class="success-box" style="margin-bottom:1rem"></div>
+    <div class="notice">💡 Data is stored in the portal. AI recommendations need internet. Word reports download offline.</div>
+
+    <div class="info-box">📌 <strong>Always required:</strong> Attendance % · IA 1 Marks &nbsp;|&nbsp; <strong>Optional (enable below):</strong> Tutorial · IA 2 · Prev Sem</div>
+
+    <!-- IA2 toggle -->
+    <div id="ia-mode-display" style="background:var(--card2);border:1.5px solid var(--maroon);border-radius:var(--r2);padding:.875rem 1.25rem;margin-bottom:.75rem;display:flex;align-items:center;justify-content:space-between">
+     <div>
+      <div style="font-size:14px;font-weight:700;color:var(--navy)" id="ia-mode-label">📋 IA 1 Report</div>
+      <div style="font-size:12px;color:var(--ink3);margin-top:2px" id="ia-mode-sub">Mid-semester report using IA 1 Marks + Attendance</div>
+     </div>
+     <label class="toggle" style="flex-shrink:0;margin-left:1rem">
+      <input type="checkbox" id="enableIA2" onchange="toggleIA2()">
+      <div class="toggle-track"><div class="toggle-thumb"></div></div>
+      <span class="toggle-lbl" id="ia2-lbl">Enable IA 2</span>
+     </label>
+    </div>
+
+    <!-- Optional cols -->
+    <div class="sec-lbl">Enable Optional Columns for This Subject</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-bottom:1rem">
+     <div class="factor-card off" id="fc-tut">
+      <div class="factor-top">
+       <div class="factor-title">📝 Tutorial Marks</div>
+       <label class="toggle"><input type="checkbox" id="useTut" onchange="toggleOpt('tut')"><div class="toggle-track"><div class="toggle-thumb"></div></div><span class="toggle-lbl" id="tut-lbl">Off</span></label>
+      </div>
+      <div class="factor-desc">Enable if subject has tutorial/lab/assignment.</div>
+      <div class="factor-inputs" id="tut-inputs" style="opacity:.4;pointer-events:none">
+       <div><label>Min (pass)</label><input type="number" id="tTut" value="25" min="0"></div>
+       <div><label>Max Marks</label><input type="number" id="mTut" value="50" min="1"></div>
+      </div>
+     </div>
+     <div class="factor-card off" id="fc-prev">
+      <div class="factor-top">
+       <div class="factor-title">📚 Previous Sem Marks</div>
+       <label class="toggle"><input type="checkbox" id="usePrev" onchange="toggleOpt('prev')"><div class="toggle-track"><div class="toggle-thumb"></div></div><span class="toggle-lbl" id="prev-lbl">Off</span></label>
+      </div>
+      <div class="factor-desc">Enable for previous semester marks as risk indicator.</div>
+      <div class="factor-inputs" id="prev-inputs" style="opacity:.4;pointer-events:none">
+       <div><label>Min (pass)</label><input type="number" id="tPrev" value="18" min="0"></div>
+       <div><label>Max Marks</label><input type="number" id="mPrev" value="50" min="1"></div>
+      </div>
+     </div>
+     <div class="factor-card off" id="fc-ia2">
+      <div class="factor-top"><div class="factor-title">📋 IA 2 Marks</div><div style="font-size:11px;color:var(--ink3)">Toggle above ↑</div></div>
+      <div class="factor-desc">Enabled via the IA 2 toggle when IA 2 is conducted.</div>
+     </div>
+    </div>
+
+    <!-- Thresholds -->
+    <div class="sec-lbl">Classification Thresholds</div>
+    <div class="thresh-grid">
+     <div class="tbox"><label>Min. Attendance (%)</label><input type="number" id="tAtt" value="80" min="0" max="100"></div>
+     <div class="tbox"><label>Min. IA Marks / Max</label><div class="mini-row"><input type="number" id="tIA" value="22" min="0"><input type="number" id="mIA" value="50" min="1"></div></div>
+     <div class="tbox" id="tboxTut" style="display:none"><label>Min. Tutorial / Max</label><div class="mini-row"><input type="number" id="tTutMin" value="25" min="0"><input type="number" id="mTutMax" value="50" min="1"></div></div>
+    </div>
+    <div class="cls-builder" style="margin-bottom:1rem">
+     <div class="cls-hd">Category Thresholds <button class="btn btn-outline btn-sm" onclick="resetCls()">↺ Reset</button></div>
+     <div class="cls-grid-hdr"><div></div><div class="cls-col-hd">Attendance</div><div class="cls-col-hd">IA Marks</div><div class="cls-col-hd" id="cls-tut-hdr" style="display:none">Tutorial</div><div class="cls-col-hd">Logic</div></div>
+     <div class="cls-rows">
+      <div class="cls-row"><div class="cls-row-lbl"><span class="cls-dot" style="background:#B91C1C"></span>High Risk</div><input type="number" id="c_hr_att" value="50"><input type="number" id="c_hr_ia" value="10"><input type="number" id="c_hr_tut" value="15" disabled style="opacity:.4"><div style="font-size:11.5px;color:var(--ink3)">ANY ONE fails</div></div>
+      <div class="cls-row"><div class="cls-row-lbl"><span class="cls-dot" style="background:#B45309"></span>Less Risk</div><input type="number" id="c_lr_att" value="50"><input type="number" id="c_lr_ia" value="22"><input type="number" id="c_lr_tut" value="25" disabled style="opacity:.4"><div style="font-size:11.5px;color:var(--ink3)">NOT high-risk but any fail</div></div>
+      <div class="cls-row"><div class="cls-row-lbl"><span class="cls-dot" style="background:#15803D"></span>Satisfactory</div><input type="number" id="c_sf_att" value="50"><input type="number" id="c_sf_ia" value="22"><input type="number" id="c_sf_tut" value="25" disabled style="opacity:.4"><div style="font-size:11.5px;color:var(--ink3)">ALL pass</div></div>
+      <div class="cls-row"><div class="cls-row-lbl"><span class="cls-dot" style="background:#D97706"></span>Topper</div><input type="number" id="c_tp_att" value="75"><input type="number" id="c_tp_ia" value="40"><input type="number" id="c_tp_tut" value="40" disabled style="opacity:.4"><div style="font-size:11.5px;color:var(--ink3)">ALL high</div></div>
+     </div>
+    </div>
+
+    <!-- Section meta -->
+    <div class="sec-lbl">Section Details</div>
+    <div class="frow">
+     <div class="fg"><label>Department / Branch</label><input type="text" id="dept" placeholder="e.g. Mechanical Engineering"></div>
+     <div class="fg"><label>Section</label><input type="text" id="sect" readonly></div>
+    </div>
+    <div class="frow">
+     <div class="fg"><label>Semester</label><select id="sem"><option>1st Semester</option><option selected>2nd Semester</option><option>3rd Semester</option><option>4th Semester</option><option>5th Semester</option><option>6th Semester</option><option>7th Semester</option><option>8th Semester</option></select></div>
+     <div class="fg"><label>Academic Year</label><input type="text" id="yr" value="2025-26"></div>
+    </div>
+    <div class="frow">
+     <div class="fg"><label>Faculty Name</label><input type="text" id="faculty" placeholder="Your name"></div>
+     <div class="fg"><label>Designation</label><input type="text" id="desig" placeholder="e.g. Assistant Professor"></div>
+    </div>
+
+    <!-- ═══ SPREADSHEET ═══ -->
+    <div class="sec-lbl">Student Data — Live Spreadsheet</div>
+    <div class="sheet-outer">
+     <div class="sheet-toolbar">
+      <button class="btn btn-outline btn-sm" onclick="addRow()">+ Add Row</button>
+      <button class="btn btn-outline btn-sm" onclick="removeLastRow()">− Remove Last</button>
+      <button class="btn btn-outline btn-sm" onclick="clearSheet()">🗑 Clear</button>
+      <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0">
+       📥 Import Excel/CSV
+       <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="importFile(event)">
+      </label>
+      <button class="btn btn-outline btn-sm" onclick="downloadSampleExcel()">⬇ Sample</button>
+      <span class="sheet-stat" id="sheetStat">0 rows</span>
+     </div>
+     <div class="sheet-scroller">
+      <table class="sht" id="sht"><thead id="sht-head"></thead><tbody id="sht-body"></tbody></table>
+     </div>
+    </div>
+    <div id="sheetMsg" class="notice" style="display:none"></div>
+
+    <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.25rem">
+     <button class="btn btn-outline" onclick="backToPicker()">← Back</button>
+     <button class="btn btn-primary" onclick="startAnalysis()">Analyse &amp; Save Report →</button>
+    </div>
+   </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="card" id="loadingCard" style="display:none">
+   <div class="loading-wrap">
+    <div class="spinner"></div>
+    <div style="font-family:'Libre Baskerville',serif;font-size:1.15rem;color:var(--navy)">Analysing section data…</div>
+    <ul class="lsteps"><li id="ls0">Parsing records…</li><li id="ls1">Classifying…</li><li id="ls2">Generating suggestions…</li><li id="ls3">Saving report…</li></ul>
+   </div>
+  </div>
+
+  <!-- Report -->
+  <div id="reportSection" style="display:none">
+   <div class="action-bar">
+    <div style="font-size:12.5px;color:var(--green-b)">✅ Report saved — visible to Class Teacher &amp; HOD/Principal</div>
+    <div class="action-bar-r">
+     <button class="btn btn-outline" onclick="backToPicker()">← New Upload</button>
+     <button class="btn btn-outline" onclick="exportCSV()">⬇ CSV</button>
+     <button class="btn btn-word" onclick="downloadWord()">📄 Word Report</button>
+    </div>
+   </div>
+   <div id="rptContainer"></div>
+  </div>
+ </div><!-- /page-entry -->
+
+ <!-- SECTION VIEW — Class Teacher -->
+ <div id="page-section" class="wrap screen">
+  <div class="card">
+   <div class="card-hd">🏫 Section <span id="secViewLabel"></span> — All Subject Reports</div>
+   <div class="card-sub">View reports submitted by Subject Faculty. Click a subject tab to see its report. Generate a consolidated report when ready.</div>
+   <!-- Subject status cards -->
+   <div id="secSubjectCards" class="subj-grid" style="margin-bottom:1.25rem"></div>
+   <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="genConsolidated(null)">📊 Generate Consolidated Report</button>
+    <button class="btn btn-word" onclick="dlConsolidatedWord(null)">📄 Download Consolidated Word</button>
+    <button class="btn btn-outline" style="border-color:#B91C1C;color:#B91C1C" onclick="dlAtRiskList(null)">⚠️ Download Likely to Fail List</button>
+    <button class="btn btn-outline" style="border-color:#B45309;color:#B45309" onclick="dlNeedSupportList(null)">🔶 Download Need Support List</button>
+   </div>
+  </div>
+  <!-- Per-subject tabs -->
+  <div id="secTabsArea" style="display:none">
+   <div class="pg-tabs" id="secTabBar"></div>
+   <div id="secTabContent"></div>
+  </div>
+  <!-- Consolidated output -->
+  <div id="secConArea" style="display:none">
+   <div class="action-bar">
+    <div style="font-size:13px;font-weight:700;color:var(--navy)">Consolidated Section Report</div>
+    <div class="action-bar-r">
+     <button class="btn btn-outline" onclick="document.getElementById('secConArea').style.display='none'">← Back</button>
+     <button class="btn btn-word" onclick="dlConsolidatedWord(null)">📄 Download Word</button>
+    </div>
+   </div>
+   <div id="secConContent"></div>
+  </div>
+ </div>
+
+ <!-- ALL SECTIONS — HOD/Principal/Admin -->
+ <div id="page-allsec" class="wrap screen">
+  <div class="card">
+   <div class="card-hd" id="allSecTitle">🌐 All Sections — Overview</div>
+   <div class="card-sub" id="allSecSub">Click any section to view subject reports and generate consolidated reports.</div>
+   <div id="allSecGrid" class="sec-overview-grid"></div>
+  </div>
+  <div id="drillArea" style="display:none">
+   <div class="action-bar">
+    <div style="font-size:13px;font-weight:700;color:var(--navy)" id="drillTitle"></div>
+    <div class="action-bar-r">
+     <button class="btn btn-outline" onclick="closeDrill()">← All Sections</button>
+     <button class="btn btn-primary" onclick="genConsolidated(drillSec)">📊 Consolidated</button>
+     <button class="btn btn-word" onclick="dlConsolidatedWord(drillSec)">📄 Download Word</button>
+     <button class="btn btn-outline" style="border-color:#B91C1C;color:#B91C1C" onclick="dlAtRiskList(drillSec)">⚠️ Likely to Fail</button>
+     <button class="btn btn-outline" style="border-color:#B45309;color:#B45309" onclick="dlNeedSupportList(drillSec)">🔶 Need Support</button>
+    </div>
+   </div>
+   <div id="drillSubCards" class="subj-grid" style="margin-bottom:1.25rem"></div>
+   <div class="pg-tabs" id="drillTabBar"></div>
+   <div id="drillTabContent"></div>
+   <div id="drillConArea" style="display:none"><div id="drillConContent"></div></div>
+  </div>
+ </div>
+
+ <!-- CREDENTIALS — Admin -->
+ <div id="page-credentials" class="wrap screen">
+  <div class="creds-section">
+   <div class="creds-section-hd">🔐 Portal Credentials <span style="font-size:12px;font-weight:400;color:var(--ink3)">(Admin only)</span></div>
+   <div class="creds-group"><div class="creds-group-title">Administrator &amp; Principal</div>
+    <div class="creds-grid">
+     <div class="cred-row"><div><div class="cred-user">admin</div><div class="cred-pass">admin@hkbk2025</div></div><span class="cred-role r-admin">Admin</span></div>
+     <div class="cred-row"><div><div class="cred-user">principal</div><div class="cred-pass">principal@hkbk2025</div></div><span class="cred-role r-hod">Principal</span></div>
+    </div>
+   </div>
+   <div class="creds-group"><div class="creds-group-title">Heads of Department</div><div class="creds-grid" id="hod-creds"></div></div>
+   <div class="creds-group"><div class="creds-group-title">Class Teachers (A–N)</div><div class="creds-grid" id="ct-creds"></div></div>
+   <div class="creds-group"><div class="creds-group-title">Subject Faculty (A–N) — all in same section share one login</div><div class="creds-grid" id="sf-creds"></div></div>
+   <div class="notice" style="margin-top:1rem">⚠️ Keep credentials confidential. Share individually with each faculty member.</div>
+   <div style="display:flex;gap:.75rem;margin-top:1rem;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="downloadCredsPDF()">📄 Download All Credentials</button>
+    <button class="btn btn-gold" onclick="downloadAdminCred()">🔑 Admin Credentials (Separate)</button>
+   </div>
+  </div>
+ </div>
+
+ <!-- FEEDBACK -->
+ <div id="page-feedback" class="wrap screen">
+  <div class="card">
+   <div class="card-hd">💬 Portal Feedback</div>
+   <div class="feedback-form">
+    <div class="fg"><label>Your Name</label><input type="text" id="fb-name" placeholder="Your name"></div>
+    <div class="fg"><label>Rating</label><div class="star-row" id="starRow">
+     <span class="star" onclick="setRating(1)">★</span><span class="star" onclick="setRating(2)">★</span>
+     <span class="star" onclick="setRating(3)">★</span><span class="star" onclick="setRating(4)">★</span>
+     <span class="star" onclick="setRating(5)">★</span>
+    </div></div>
+    <div class="fg"><label>Category</label><select id="fb-cat"><option>General Feedback</option><option>Feature Request</option><option>Bug / Issue</option><option>Report Quality</option><option>Usability Suggestion</option></select></div>
+    <div class="fg"><label>Message</label><textarea id="fb-msg" rows="5" placeholder="Share your feedback…"></textarea></div>
+    <div style="display:flex;justify-content:flex-end"><button class="btn btn-primary" onclick="submitFeedback()">Submit</button></div>
+   </div>
+  </div>
+  <div class="card"><div class="card-hd">Recent Feedback</div><div class="feedback-list" id="feedbackList"></div></div>
+ </div>
+</div><!-- /appShell -->
+
+<script>
+
+/* ================================================================
+   HKBK AcademiQ — Full Architecture JS
+================================================================ */
+
+/* ═══ CONSTANTS ════════════════════════════════════════════════ */
+const SECTIONS=['A','B','C','D','E','F','G','H','I','J','K','L','M','N'];
+const BRANCHES=['ISE','CSE','ME','ECE','AIML','Physics','Chemistry','Mathematics','Humanities'];
+const SLOTS=['Mathematics','Basic Science','Main Paper 1','Main Paper 2','Main Paper 3'];
+const ROLE_LBL={admin:'Administrator',principal:'Principal',hod:'Head of Department',classteacher:'Class Teacher',faculty:'Subject Faculty'};
+const ROLE_LABEL={admin:'Administrator',principal:'Principal',hod:'Head of Department',classteacher:'Class Teacher',faculty:'Subject Faculty'};
+
+/* ═══ STORAGE ══════════════════════════════════════════════════ */
+// hkbk_sub_{sec}   → [{name,code,locked}×5]
+// hkbk_rpt_{sec}_{i} → {classified,meta,rows}
+// hkbk_scs_{sec}   → {dept,sem,year,remarks}
+const _g=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}};
+const _s=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+function getSubCfg(sec){return _g(`hkbk_sub_${sec}`)||SLOTS.map(()=>({name:'',code:'',locked:false}));}
+function setSubCfg(sec,d){_s(`hkbk_sub_${sec}`,d);}
+function getRpt(sec,i){return _g(`hkbk_rpt_${sec}_${i}`);}
+function setRpt(sec,i,d){_s(`hkbk_rpt_${sec}_${i}`,d);}
+function getSecCfg(sec){return _g(`hkbk_scs_${sec}`)||{dept:'',sem:'2nd Semester',year:'2025-26',remarks:''};}
+function setSecCfg(sec,d){_s(`hkbk_scs_${sec}`,d);}
+
+/* ═══ USERS ════════════════════════════════════════════════════ */
+function buildUsers(){
+  const u=[];
+  u.push({u:'admin',p:'admin@hkbk2025',n:'Administrator',role:'admin',dept:'Admin'});
+  u.push({u:'principal',p:'principal@hkbk2025',n:'Principal',role:'principal',dept:'Principal'});
+  BRANCHES.forEach(b=>u.push({u:`HOD(${b})`,p:`hod${b.toLowerCase().replace(/\s/g,'')}@hkbk`,n:`HOD - ${b}`,role:'hod',dept:b}));
+  SECTIONS.forEach(s=>{
+    u.push({u:`ClassTeacher(${s})`,p:`ct${s.toLowerCase()}@hkbk`,n:`Class Teacher - Section ${s}`,role:'classteacher',section:s});
+    u.push({u:`SubjectFaculty(${s})`,p:`sf${s.toLowerCase()}@hkbk`,n:`Subject Faculty - Section ${s}`,role:'faculty',section:s});
+  });
+  return u;
+}
+function loadUsers(){const v=_g('hkbk_aq_users');if(v)return v;const u=buildUsers();_s('hkbk_aq_users',u);return u;}
+
+/* ═══ AUTH ═════════════════════════════════════════════════════ */
+let CU=null;
+function doLogin(){
+  const u=document.getElementById('lu').value.trim(),p=document.getElementById('lp').value;
+  const user=loadUsers().find(x=>x.u.toLowerCase()===u.toLowerCase()&&x.p===p);
+  if(!user){const e=document.getElementById('loginErr');e.style.display='block';document.getElementById('lp').value='';setTimeout(()=>e.style.display='none',3500);return;}
+  CU=user;sessionStorage.setItem('hkbk_ses',JSON.stringify(user));showApp();
+}
+function doLogout(){CU=null;sessionStorage.removeItem('hkbk_ses');document.getElementById('appShell').style.display='none';document.getElementById('loginScreen').style.display='flex';document.getElementById('lu').value='';document.getElementById('lp').value='';}
+function checkSession(){const v=sessionStorage.getItem('hkbk_ses');if(v){try{CU=JSON.parse(v);showApp();return true;}catch(e){}}return false;}
+
+/* ═══ APP INIT ════════════════════════════════════════════════ */
+function showApp(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('appShell').style.display='block';
+  const init=CU.n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('uAv').textContent=init;
+  document.getElementById('uNm').textContent=CU.u;
+  document.getElementById('uRl').textContent=ROLE_LBL[CU.role]||CU.role;
+  document.getElementById('wMsg').textContent=`Welcome, ${CU.n}`;
+  document.getElementById('wSub').textContent=`${ROLE_LBL[CU.role]} — HKBK College of Engineering`;
+  document.getElementById('dRole').textContent=ROLE_LBL[CU.role];
+  document.getElementById('dDept').textContent=CU.dept||(CU.section?`Section ${CU.section}`:'—');
+  document.getElementById('dDate').textContent=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const show=id=>{const el=document.getElementById(id);if(el)el.style.display='flex';};
+  ['nb-setup','nb-entry','nb-section','nb-allsec','nb-credentials'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+  const r=CU.role;
+  if(r==='classteacher'){show('nb-setup');show('nb-section');document.getElementById('setupSecLabel').textContent=CU.section;document.getElementById('secViewLabel').textContent=CU.section;initSetup();}
+  if(r==='faculty'){show('nb-entry');document.getElementById('sect').value=`${CU.section} Section`;document.getElementById('faculty').value=CU.n;const sc=getSecCfg(CU.section);if(sc.dept)document.getElementById('dept').value=sc.dept;if(sc.sem)document.getElementById('sem').value=sc.sem;if(sc.year)document.getElementById('yr').value=sc.year;initPicker();}
+  if(r==='hod'||r==='principal'||r==='admin'){show('nb-allsec');if(r==='admin')show('nb-credentials');document.getElementById('allSecTitle').textContent=r==='hod'?`🌐 ${CU.dept} — All Sections`:'🌐 All Sections — Overview';renderAllSec();renderCredentials();}
+  buildDash();loadFeedback();showPage('dashboard');
+}
+
+/* ═══ PAGE NAV ════════════════════════════════════════════════ */
+function showPage(p){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(`page-${p}`)?.classList.add('active');
+  document.getElementById(`nb-${p}`)?.classList.add('active');
+  if(p==='section'&&CU?.role==='classteacher')refreshSecView();
+  if(p==='allsec')renderAllSec();
+  if(p==='setup'&&CU?.role==='classteacher')initSetup();
+}
+
+/* ═══ DASHBOARD ═══════════════════════════════════════════════ */
+function buildDash(){
+  const r=CU.role,qa=document.getElementById('qaGrid'),rf=document.getElementById('roleFlow');
+  const C=(ic,t,s,fn)=>`<div class="qa-card" onclick="${fn}"><span class="qa-icon">${ic}</span><div class="qa-title">${t}</div><div class="qa-sub">${s}</div></div>`;
+  if(r==='classteacher'){
+    qa.innerHTML=C('📚','Subject Setup','Configure 5 subjects for your section tabs',"showPage('setup')")+C('🏫','Section Reports','View faculty reports + generate consolidated',"showPage('section')")+C('💬','Feedback','Share your experience',"showPage('feedback')");
+    rf.innerHTML=`<div class="info-box" style="margin:0"><strong>Class Teacher Workflow:</strong><br>
+    1️⃣ <strong>Subject Setup</strong> → Click each tab (Paper 1–5), enter subject name &amp; code, Save.<br>
+    2️⃣ Multiple Subject Faculty share the login <code>SubjectFaculty(${CU.section})</code> / <code>sf${CU.section.toLowerCase()}@hkbk</code> — each picks their subject, enters data in the spreadsheet, and saves the report.<br>
+    3️⃣ <strong>Section Reports</strong> → See all 5 subject tabs, view each report, then Generate Consolidated Report.</div>`;
+  } else if(r==='faculty'){
+    qa.innerHTML=C('📊','Data Entry &amp; Report','Select subject, fill spreadsheet, generate report',"showPage('entry')")+C('📥','Sample Format','Download Excel template',"downloadSampleExcel()")+C('💬','Feedback','Share your experience',"showPage('feedback')");
+    rf.innerHTML=`<div class="info-box" style="margin:0"><strong>Subject Faculty Workflow — Section ${CU.section}:</strong><br>
+    1️⃣ Go to <strong>Data Entry</strong> → Click your subject card.<br>
+    2️⃣ Enable optional columns (Tutorial / IA 2 / Prev Sem) that apply to your subject.<br>
+    3️⃣ Enter student data directly in the spreadsheet — or import from Excel/CSV.<br>
+    4️⃣ Click <strong>Analyse &amp; Save Report</strong> — automatically saved and visible to Class Teacher &amp; HOD.</div>`;
+  } else if(r==='hod'){
+    qa.innerHTML=C('🌐','All Sections','View reports for all sections in your department',"showPage('allsec')")+C('💬','Feedback','Share your experience',"showPage('feedback')");
+    rf.innerHTML=`<div class="info-box" style="margin:0"><strong>HOD View:</strong> Click a section card to drill into subject reports. Use the <em>Likely to Fail</em> and <em>Need Support</em> buttons to download targeted student lists. Use <em>Download Word</em> for consolidated section reports.</div>`;
+  } else if(r==='principal'){
+    qa.innerHTML=C('🌐','All Sections','View all sections across all departments',"showPage('allsec')")+C('💬','Feedback','Share your experience',"showPage('feedback')");
+    rf.innerHTML=`<div class="info-box" style="margin:0"><strong>Principal View:</strong> Full read-only access to all section reports across all departments. Drill into any section to download consolidated reports or targeted at-risk lists.</div>`;
+  } else {
+    qa.innerHTML=C('🌐','All Sections','View all section reports',"showPage('allsec')")+C('🔐','Credentials','View and download all credentials',"showPage('credentials')")+C('💬','Feedback','View feedback',"showPage('feedback')");
+    rf.innerHTML=`<div class="info-box" style="margin:0"><strong>Admin View:</strong> Full access to all reports and credentials management.</div>`;
+  }
+}
+
+/* ═══ CLASS TEACHER — SUBJECT SETUP ══════════════════════════ */
+let setupActiveTab=0;
+function initSetup(){
+  const sec=CU.section,cfg=getSubCfg(sec),sc=getSecCfg(sec);
+  if(sc.dept)document.getElementById('ctDept').value=sc.dept;
+  if(sc.sem)document.getElementById('ctSem').value=sc.sem;
+  if(sc.year)document.getElementById('ctYear').value=sc.year;
+  
+  renderSetupTabs(cfg,sec);
+}
+function renderSetupTabs(cfg,sec){
+  const tabBar=document.getElementById('setupTabs');
+  tabBar.innerHTML=cfg.map((sub,i)=>{
+    const rpt=getRpt(sec,i),hasData=!!rpt;
+    return`<button class="pg-tab${i===setupActiveTab?' active':''}${hasData?' has-data':''}" onclick="switchSetupTab(${i})">${i+1}. ${sub.name||SLOTS[i]}</button>`;
+  }).join('');
+  renderSetupTabContent(cfg,sec,setupActiveTab);
+}
+function switchSetupTab(i){
+  // Save current active tab's values into cfg before switching
+  const sec=CU.section,cfg=getSubCfg(sec);
+  const prevN=document.getElementById(`st_name_${setupActiveTab}`),prevC=document.getElementById(`st_code_${setupActiveTab}`);
+  if(prevN&&!cfg[setupActiveTab].locked){cfg[setupActiveTab].name=prevN.value.trim();cfg[setupActiveTab].code=prevC?prevC.value.trim():'';}
+  setSubCfg(sec,cfg);
+  setupActiveTab=i;
+  document.querySelectorAll('#setupTabs .pg-tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  renderSetupTabContent(cfg,sec,i);
+}
+function renderSetupTabContent(cfg,sec,i){
+  const sub=cfg[i]||{name:'',code:'',locked:false};
+  const rpt=getRpt(sec,i),hasRpt=!!rpt;
+  const bc=hasRpt?'var(--gold)':sub.name?'var(--green-b)':'var(--border)';
+  const bg=hasRpt?'#FFFBEB':sub.name?'var(--green-l)':'var(--card2)';
+  document.getElementById('setupTabContent').innerHTML=`
+   <div style="background:${bg};border:1.5px solid ${bc};border-radius:var(--r);padding:1.25rem;margin-bottom:.5rem">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.875rem">
+     <div style="font-weight:700;color:var(--navy)"><span style="font-family:'Libre Baskerville',serif;font-size:1.2rem;color:var(--maroon);opacity:.5;margin-right:.5rem">${i+1}</span>${SLOTS[i]}</div>
+     ${hasRpt?'<span class="stored-bdg"><span class="live-dot"></span>Report submitted</span>':sub.name?'<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--green-m);color:var(--green)">Configured</span>':'<span style="font-size:10px;color:var(--ink4)">Not set</span>'}
+    </div>
+    <div class="frow" style="margin-bottom:0">
+     <div class="fg"><label>Subject Name ★</label><input type="text" id="st_name_${i}" value="${sub.name}" placeholder="e.g. Engineering Mathematics" ${hasRpt?'readonly style="background:#FFF9E6"':''}></div>
+     <div class="fg"><label>Subject Code ★</label><input type="text" id="st_code_${i}" value="${sub.code}" placeholder="e.g. 21MAT21" ${hasRpt?'readonly style="background:#FFF9E6"':''}></div>
+    </div>
+    ${hasRpt?`<div style="font-size:11px;color:var(--amber);margin-top:.5rem">⚠️ Report already submitted — name &amp; code locked.</div>`:''}
+   </div>`;
+}
+function saveSetup(){
+  const sec=CU.section,cfg=getSubCfg(sec);
+  // Save the currently-visible (active) tab's input values into cfg
+  const nEl=document.getElementById(`st_name_${setupActiveTab}`);
+  const cEl=document.getElementById(`st_code_${setupActiveTab}`);
+  if(nEl&&!cfg[setupActiveTab].locked){cfg[setupActiveTab].name=nEl.value.trim();cfg[setupActiveTab].code=cEl?cEl.value.trim():'';}
+  if(cfg.some(s=>!s.name)){alert('Please enter names for all 5 subjects across all tabs before saving.');return;}
+  setSubCfg(sec,cfg);
+  alert(`✅ Saved! Multiple Subject Faculty sharing SubjectFaculty(${sec}) login can now pick their subject.`);
+  renderSetupTabs(cfg,sec);
+}
+function resetSetup(){
+  if(!confirm('Reset all subject config? Existing reports will NOT be deleted.'))return;
+  setSubCfg(CU.section,SLOTS.map(()=>({name:'',code:'',locked:false})));
+  setupActiveTab=0;initSetup();
+}
+function saveSecSettings(){
+  setSecCfg(CU.section,{dept:(document.getElementById('ctDept').value||'').trim(),sem:document.getElementById('ctSem').value,year:(document.getElementById('ctYear').value||'2025-26').trim(),remarks:''});
+  alert('✅ Settings saved.');
+}
+
+/* ═══ SUBJECT PICKER (Faculty) ════════════════════════════════ */
+let selIdx=-1;
+function initPicker(){
+  selIdx=-1;
+  const sec=CU.section,cfg=getSubCfg(sec);
+  const grid=document.getElementById('pickerGrid'),msg=document.getElementById('pickerMsg');
+  if(!cfg.some(s=>s.name)){
+    grid.innerHTML='';msg.style.display='block';
+    msg.innerHTML=`⚠️ Subjects not configured yet for Section ${sec}. Ask <strong>ClassTeacher(${sec})</strong> → Subject Setup to configure all 5 papers.`;
+    document.getElementById('entryArea').style.display='none';return;
+  }
+  msg.style.display='none';
+  grid.innerHTML=cfg.map((sub,i)=>{
+    if(!sub.name)return`<div class="subj-card unconfigured"><div class="subj-num">${i+1}</div><div class="subj-name" style="color:var(--ink3)">Not configured</div><span class="subj-badge sb-none">Empty</span></div>`;
+    const rpt=getRpt(sec,i);
+    return`<div class="subj-card${rpt?' has-report':''}" id="pc_${i}" onclick="pickSubject(${i})">
+     <div class="subj-num">${i+1}</div>
+     <div class="subj-name">${sub.name}</div>
+     <div class="subj-code">${sub.code||''}</div>
+     <span class="subj-badge ${rpt?'sb-data':'sb-cfg'}">${rpt?'✓ Data exists':'Select'}</span>
+    </div>`;
+  }).join('');
+}
+function pickSubject(idx){
+  const cfg=getSubCfg(CU.section),sub=cfg[idx];
+  if(!sub||!sub.name)return;
+  selIdx=idx;
+  document.querySelectorAll('[id^="pc_"]').forEach((c,i)=>c.classList.toggle('active-sub',i===idx));
+  const rpt=getRpt(CU.section,idx);
+  document.getElementById('entrySubBadge').innerHTML=`✅ Selected: <strong>${sub.name}</strong>${sub.code?' ('+sub.code+')':''}${rpt?' &nbsp;·&nbsp; <strong style="color:var(--amber)">⚠️ Existing report will be overwritten.</strong>':''}`;
+  document.getElementById('entryTitle').textContent=`📊 Step 2 — Enter Data for ${sub.name}`;
+  document.getElementById('entryArea').style.display='block';
+  const sc=getSecCfg(CU.section);
+  if(sc.dept)document.getElementById('dept').value=sc.dept;
+  if(sc.sem)document.getElementById('sem').value=sc.sem;
+  if(sc.year)document.getElementById('yr').value=sc.year;
+  if(rpt?.rows)loadSheet(rpt.rows,rpt.meta);else initSheet();
+}
+function backToPicker(){
+  document.getElementById('pickerCard').style.display='block';
+  document.getElementById('entryArea').style.display='none';
+  document.getElementById('reportSection').style.display='none';
+  document.getElementById('loadingCard').style.display='none';
+  ['ls0','ls1','ls2','ls3'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('active','done');});
+  classified=[];aiTxt='';repMeta={};selIdx=-1;
+  document.querySelectorAll('[id^="pc_"]').forEach(c=>c.classList.remove('active-sub'));
+  window.scrollTo(0,0);
+}
+
+/* ═══ OPTIONAL TOGGLES ════════════════════════════════════════ */
+function toggleOpt(f){
+  const keyMap={tut:'useTut',prev:'usePrev'};
+  const en=document.getElementById(keyMap[f]).checked;
+  document.getElementById(`fc-${f}`).className='factor-card '+(en?'on':'off');
+  document.getElementById(`${f}-lbl`).textContent=en?'On':'Off';
+  const inp=document.getElementById(`${f}-inputs`);if(inp){inp.style.opacity=en?'1':'0.4';inp.style.pointerEvents=en?'auto':'none';}
+  if(f==='tut'){
+    const tb=document.getElementById('tboxTut');if(tb)tb.style.display=en?'block':'none';
+    const ch=document.getElementById('cls-tut-hdr');if(ch)ch.style.display=en?'block':'none';
+    ['c_hr_tut','c_lr_tut','c_sf_tut','c_tp_tut'].forEach(id=>{const el=document.getElementById(id);if(el){el.disabled=!en;el.style.opacity=en?'1':'0.4';}});
+  }
+  rebuildSheetCols();
+}
+function toggleIA2(){
+  const en=document.getElementById('enableIA2').checked;
+  document.getElementById('ia-mode-label').textContent=en?'📋 IA 1 + IA 2 Report':'📋 IA 1 Report';
+  document.getElementById('ia-mode-sub').textContent=en?'Full report — IA 1 + IA 2 + Attendance':'Mid-semester report using IA 1 Marks + Attendance';
+  document.getElementById('ia2-lbl').textContent=en?'IA 2 Enabled':'Enable IA 2';
+  document.getElementById('fc-ia2').className='factor-card '+(en?'on':'off');
+  rebuildSheetCols();
+}
+const useTut=()=>document.getElementById('useTut')?.checked||false;
+const useIA2=()=>document.getElementById('enableIA2')?.checked||false;
+const usePrev=()=>document.getElementById('usePrev')?.checked||false;
+const gv=id=>{const el=document.getElementById(id);return el?+el.value:0;};
+function getCr(){return{hr:{att:gv('c_hr_att'),ia:gv('c_hr_ia'),tut:gv('c_hr_tut')},lr:{att:gv('c_lr_att'),ia:gv('c_lr_ia'),tut:gv('c_lr_tut')},sf:{att:gv('c_sf_att'),ia:gv('c_sf_ia'),tut:gv('c_sf_tut')},tp:{att:gv('c_tp_att'),ia:gv('c_tp_ia'),tut:gv('c_tp_tut')}};}
+function getTh(){return{tAtt:gv('tAtt'),tIA:gv('tIA'),mIA:gv('mIA'),tTut:gv('tTut')||gv('tTutMin')||25,mTut:gv('mTut')||gv('mTutMax')||50,tPrev:gv('tPrev')||18,mPrev:gv('mPrev')||50};}
+function resetCls(){[{k:'hr',v:[50,10,15]},{k:'lr',v:[50,22,25]},{k:'sf',v:[50,22,25]},{k:'tp',v:[75,40,40]}].forEach(({k,v})=>['att','ia','tut'].forEach((p,j)=>{const el=document.getElementById(`c_${k}_${p}`);if(el)el.value=v[j];}));}
+
+/* ═══ SPREADSHEET ENGINE ══════════════════════════════════════ */
+let sheetRows=[];
+function getSheetCols(){
+  const cols=[
+    {k:'sl',  lbl:'Sl No',        req:true, type:'num'},
+    {k:'usn', lbl:'USN',          req:true, type:'txt'},
+    {k:'name',lbl:'Student Name', req:true, type:'txt'},
+    {k:'att', lbl:'Attendance %', req:true, type:'num'},
+    {k:'ia1', lbl:'IA 1 Marks',   req:true, type:'ia'},
+  ];
+  if(useIA2())cols.push({k:'ia2',lbl:'IA 2 Marks',req:false,type:'ia'});
+  if(useTut())cols.push({k:'tut',lbl:'Tutorial Marks',req:false,type:'num'});
+  if(usePrev())cols.push({k:'prev',lbl:'Prev Sem Marks',req:false,type:'num'});
+  return cols;
+}
+function initSheet(n=25){
+  sheetRows=Array.from({length:n},(_,i)=>({sl:i+1,usn:'',name:'',att:'',ia1:'',ia2:'',tut:'',prev:''}));
+  rebuildSheetCols();updateStat();
+}
+function loadSheet(rows,meta){
+  sheetRows=rows.map((r,i)=>({sl:r.sl||i+1,usn:r.usn||'',name:r.name||'',att:r.att??'',ia1:r.ia1??'',ia2:r.ia2??'',tut:r.tut??'',prev:r.prev??''}));
+  if(meta){
+    if(meta.useIA2){document.getElementById('enableIA2').checked=true;document.getElementById('ia-mode-label').textContent='📋 IA 1 + IA 2 Report';document.getElementById('ia2-lbl').textContent='IA 2 Enabled';document.getElementById('fc-ia2').className='factor-card on';}
+    if(meta.useTut){document.getElementById('useTut').checked=true;toggleOpt('tut');}
+    if(meta.usePrev){document.getElementById('usePrev').checked=true;toggleOpt('prev');}
+  }
+  rebuildSheetCols();updateStat();
+}
+function rebuildSheetCols(){
+  const cols=getSheetCols();
+  const head=document.getElementById('sht-head');
+  if(!head)return;
+  head.innerHTML=`<tr><th class="rn">#</th>${cols.map(c=>`<th class="${c.req?'req-col':'opt-col'}">${c.lbl}${c.req?' ★':''}</th>`).join('')}</tr>`;
+  renderSheetBody();
+}
+function renderSheetBody(){
+  const cols=getSheetCols(),body=document.getElementById('sht-body');
+  if(!body)return;
+  body.innerHTML=sheetRows.map((row,ri)=>{
+    const cells=cols.map(c=>{
+      const val=row[c.k]??'';
+      const cls=cellClass(c,val);
+      return `<td class="${cls}" onclick="focusCell(this)"><input value="${val}" data-r="${ri}" data-c="${c.k}" onchange="cellChg(this)" onkeydown="cellKey(event,this)" placeholder="${c.req?'':'—'}"></td>`;
+    }).join('');
+    return `<tr><td class="rn-td">${ri+1}</td>${cells}</tr>`;
+  }).join('');
+  updateStat();
+}
+function cellClass(col,val){
+  const v=String(val??'').trim().toUpperCase();
+  if(!v)return '';
+  if(col.type==='ia'&&['A','AB','ABSENT'].includes(v))return '';
+  const n=parseFloat(v);if(isNaN(n))return 'cell-err';
+  if(col.k==='att')return n<50?'cell-err':n<gv('tAtt')?'cell-warn':'cell-ok';
+  if(col.k==='ia1'||col.k==='ia2')return n<gv('tIA')?'cell-warn':'cell-ok';
+  return '';
+}
+function cellChg(inp){
+  sheetRows[+inp.dataset.r][inp.dataset.c]=inp.value;
+  const cols=getSheetCols(),col=cols.find(c=>c.k===inp.dataset.c);
+  if(col)inp.parentElement.className=cellClass(col,inp.value);
+  updateStat();
+}
+function focusCell(td){document.querySelectorAll('.cell-focus').forEach(c=>c.classList.remove('cell-focus'));td.classList.add('cell-focus');}
+function cellKey(e,inp){
+  const ri=+inp.dataset.r,cols=getSheetCols(),ci=cols.findIndex(c=>c.k===inp.dataset.c);
+  const move=(nr,nc)=>{
+    if(nr<0)return;
+    if(nr===sheetRows.length)addRow();
+    if(nc<0||nc>=cols.length)return;
+    setTimeout(()=>{const rows=document.getElementById('sht-body').querySelectorAll('tr');if(rows[nr]){const tds=rows[nr].querySelectorAll('td:not(.rn-td)');if(tds[nc]){const inp2=tds[nc].querySelector('input');if(inp2){inp2.focus();inp2.select();}}}},20);
+  };
+  if(e.key==='Tab'){e.preventDefault();move(ri,ci+1);}
+  else if(e.key==='Enter'||e.key==='ArrowDown'){e.preventDefault();move(ri+1,ci);}
+  else if(e.key==='ArrowUp'){e.preventDefault();move(ri-1,ci);}
+  else if(e.key==='ArrowRight'&&inp.selectionStart===inp.value.length)move(ri,ci+1);
+  else if(e.key==='ArrowLeft'&&inp.selectionStart===0)move(ri,ci-1);
+}
+function addRow(){const n=sheetRows.length;sheetRows.push({sl:n+1,usn:'',name:'',att:'',ia1:'',ia2:'',tut:'',prev:''});renderSheetBody();}
+function removeLastRow(){if(sheetRows.length<=1)return;sheetRows.pop();renderSheetBody();}
+function clearSheet(){if(!confirm('Clear all student data from sheet?'))return;initSheet();}
+function updateStat(){const filled=sheetRows.filter(r=>r.name||r.usn).length;const el=document.getElementById('sheetStat');if(el)el.textContent=`${filled} student${filled!==1?'s':''} entered`;}
+
+/* ═══ FILE IMPORT ══════════════════════════════════════════════ */
+function importFile(e){
+  const file=e.target.files[0];if(!file)return;
+  const ext=file.name.split('.').pop().toLowerCase(),rd=new FileReader();
+  if(ext==='csv'){rd.onload=ev=>{mapImport(parseCSV(ev.target.result));};rd.readAsText(file);}
+  else{rd.onload=async ev=>{mapImport(await parseXLSX(ev.target.result));};rd.readAsArrayBuffer(file);}
+  e.target.value='';
+}
+function mapImport(raw){
+  if(!raw?.length){alert('Could not read file.');return;}
+  let hRow=0,bS=0;
+  for(let i=0;i<Math.min(raw.length,10);i++){const s=raw[i].filter(c=>String(c).trim()).length;if(s>bS){bS=s;hRow=i;}}
+  const hdrs=raw[hRow].map(c=>String(c||'').toLowerCase().trim());
+  const fi=(keys)=>{for(const k of keys){const idx=hdrs.findIndex(h=>h.includes(k));if(idx>=0)return idx;}return -1;};
+  const ci={sl:fi(['sl','no','sno','#']),usn:fi(['usn','roll']),name:fi(['name','student']),att:fi(['attend','att','%']),ia1:fi(['ia1','ia 1','ia-1','mark','internal']),ia2:fi(['ia2','ia 2','ia-2']),tut:fi(['tut','tutorial']),prev:fi(['prev','sem'])};
+  const newRows=[];
+  for(let i=hRow+1;i<raw.length;i++){
+    const row=raw[i],nm=ci.name>=0?String(row[ci.name]||'').trim():'';
+    if(!nm)continue;
+    newRows.push({sl:ci.sl>=0?+row[ci.sl]||newRows.length+1:newRows.length+1,usn:ci.usn>=0?String(row[ci.usn]||'').trim():'',name:nm,att:ci.att>=0?row[ci.att]:'',ia1:ci.ia1>=0?row[ci.ia1]:'',ia2:ci.ia2>=0?row[ci.ia2]:'',tut:ci.tut>=0?row[ci.tut]:'',prev:ci.prev>=0?row[ci.prev]:''});
+  }
+  if(!newRows.length){alert('No student rows found. Check your file.');return;}
+  sheetRows=newRows;
+  if(sheetRows.some(r=>String(r.ia2).trim()!='')&&!useIA2()){document.getElementById('enableIA2').checked=true;toggleIA2();}
+  if(sheetRows.some(r=>String(r.tut).trim()!='')&&!useTut()){document.getElementById('useTut').checked=true;toggleOpt('tut');}
+  if(sheetRows.some(r=>String(r.prev).trim()!='')&&!usePrev()){document.getElementById('usePrev').checked=true;toggleOpt('prev');}
+  rebuildSheetCols();
+  alert(`✅ Imported ${newRows.length} students. Review and edit in the spreadsheet, then click Analyse & Save.`);
+}
+
+/* ═══ ANALYSIS ════════════════════════════════════════════════ */
+let classified=[],repMeta={},aiTxt='',uploadMode='single',allSubjectReports=[];
+function startAnalysis(){
+  if(selIdx<0){alert('Please select a subject first.');return;}
+  const validRows=sheetRows.filter(r=>r.name||r.usn);
+  if(!validRows.length){alert('Please enter student data in the spreadsheet first.');return;}
+  document.getElementById('pickerCard').style.display='none';
+  document.getElementById('entryArea').style.display='none';
+  document.getElementById('loadingCard').style.display='block';
+  const steps=['ls0','ls1','ls2','ls3'];let si=0;
+  const tick=()=>{if(si>0)document.getElementById(steps[si-1]).classList.replace('active','done');if(si<steps.length){document.getElementById(steps[si]).classList.add('active');si++;setTimeout(tick,si<steps.length?600:200);}else setTimeout(()=>doAnalysis(validRows),50);};tick();
+}
+function doAnalysis(rows){
+  const cr=getCr(),th=getTh(),sec=CU.section;
+  const cfg=getSubCfg(sec),sub=cfg[selIdx]||{name:'?',code:''};
+  const dept=(document.getElementById('dept').value||'—').trim();
+  const sect=`${sec} Section`,sem=document.getElementById('sem').value,yr=(document.getElementById('yr').value||'2025-26').trim();
+  const fac=(document.getElementById('faculty').value||CU.n).trim(),desig=(document.getElementById('desig').value||'').trim();
+  const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+  classified=rows.map(r=>{
+    const iaRaw=String(r.ia1||'').trim().toUpperCase();
+    const absent=['A','AB','ABSENT'].includes(iaRaw)||iaRaw==='';
+    const ia=absent?null:parseFloat(iaRaw)||null;
+    const ia2v=useIA2()&&r.ia2!=''?parseFloat(r.ia2)||null:null;
+    const att=parseFloat(r.att)||0;
+    const tut=useTut()&&r.tut!=''?parseFloat(r.tut)||0:null;
+    const prev=usePrev()&&r.prev!=''?parseFloat(r.prev)||null:null;
+    const sl=r.sl||1,usn=r.usn||'',name=r.name||'?';
+    return classifyS({sl,usn,name,ia,ia2:ia2v,att,tut,prev,absent},cr,th);
+  }).sort((a,b)=>a.sl-b.sl);
+  const hr=classified.filter(s=>s.cat==='highrisk'),lr=classified.filter(s=>s.cat==='lessrisk'),sf=classified.filter(s=>s.cat==='satisf'),tp=classified.filter(s=>s.cat==='topper');
+  repMeta={dept,sect,subC:sub.code,subN:sub.name,sem,yr,fac,desig,th,cr,N:classified.length,hr,lr,sf,tp,date:today,byName:CU.n,byRole:CU.role,useTut:useTut(),useIA2:useIA2(),usePrev:usePrev(),ia:useIA2()?'IA1+IA2':'IA1',section:sec,subIdx:selIdx};
+  setRpt(sec,selIdx,{classified,meta:repMeta,rows:sheetRows.filter(r=>r.name||r.usn)});
+  const cfgU=getSubCfg(sec);cfgU[selIdx].locked=true;setSubCfg(sec,cfgU);
+  renderSingleReport(repMeta,classified);
+}
+function classifyS(s,cr,th){
+  const ia=s.absent?0:(s.ia??0),tut=s.tut??0,hasTut=useTut();
+  const isHR=s.att<cr.hr.att||ia<cr.hr.ia||(hasTut&&tut<cr.hr.tut);
+  const isTP=s.att>=cr.tp.att&&ia>=cr.tp.ia&&(!hasTut||tut>=cr.tp.tut);
+  const isSF=!isHR&&s.att>=cr.sf.att&&ia>=cr.sf.ia&&(!hasTut||tut>=cr.sf.tut);
+  const cat=isHR?'highrisk':isTP?'topper':isSF?'satisf':'lessrisk';
+  const fails=[];
+  if(s.att<th.tAtt)fails.push(`Att ${s.att}% < ${th.tAtt}%`);
+  if(s.absent)fails.push('IA 1 Absent');else if(ia<th.tIA)fails.push(`IA1 ${ia}/${th.mIA} < ${th.tIA}`);
+  if(useIA2()&&s.ia2!=null&&s.ia2<th.tIA)fails.push(`IA2 ${s.ia2}/${th.mIA} < ${th.tIA}`);
+  if(hasTut&&tut<th.tTut)fails.push(`Tut ${tut}/${th.mTut} < ${th.tTut}`);
+  if(s.prev!=null&&s.prev<th.tPrev)fails.push(`Prev ${s.prev}/${th.mPrev} < ${th.tPrev}`);
+  return{...s,ia_v:ia,ia2_v:s.ia2??null,tut_v:tut,cat,fails};
+}
+
+/* ═══ SINGLE REPORT ═══════════════════════════════════════════ */
+function renderSingleReport(m,cl){
+  const{hr,lr,sf,tp,N,th,cr}=m,pct=n=>N?((n/N)*100).toFixed(0)+'%':'0%';
+  document.getElementById('rptContainer').innerHTML=buildReportHTML(m,cl,hr,lr,sf,tp,N,pct);
+  document.getElementById('loadingCard').style.display='none';
+  document.getElementById('reportSection').style.display='block';
+  window.scrollTo(0,0);
+  triggerAI(hr,lr,sf,tp,N,m);
+}
+function buildReportHTML(m,cl,hr,lr,sf,tp,N,pct){
+  const{th,cr}=m;
+  return`<div class="rpt-hdr">
+  <div class="rpt-hdr-college">HKBK College of Engineering, Bengaluru — AcademiQ Portal</div>
+  <h2>${m.sect}${m.subN?' — '+m.subN:''}${m.subC?' ('+m.subC+')':''}</h2>
+  <p>${m.dept||'—'} | ${m.sem} | ${m.yr}</p>
+  <div class="rpt-meta"><span>Students: <strong>${N}</strong></span><span>Assessment: <strong>${m.ia||'IA1'}</strong></span><span>Date: <strong>${m.date}</strong></span><span>Faculty: <strong>${m.fac}</strong>${m.desig?' · '+m.desig:''}</span></div>
+ </div>
+ <div class="sum-strip">
+  <div class="sum-tile"><div class="sum-num c-r">${hr.length}</div><div class="sum-lbl c-r">High Risk</div><div class="sum-sub">${pct(hr.length)}</div></div>
+  <div class="sum-tile"><div class="sum-num c-a">${lr.length}</div><div class="sum-lbl c-a">Less Risk</div><div class="sum-sub">${pct(lr.length)}</div></div>
+  <div class="sum-tile"><div class="sum-num c-g">${sf.length}</div><div class="sum-lbl c-g">Satisfactory</div><div class="sum-sub">${pct(sf.length)}</div></div>
+  <div class="sum-tile"><div class="sum-num c-go">${tp.length}</div><div class="sum-lbl c-go">Toppers</div><div class="sum-sub">${pct(tp.length)}</div></div>
+  <div class="sum-tile"><div class="sum-num c-b">${N}</div><div class="sum-lbl c-b">Total</div><div class="sum-sub">Students</div></div>
+ </div>
+ <div class="rpt-body">
+  <div class="cat-nav">
+   <button class="cat-btn active" onclick="filterCat(this,'all')">📋 All</button>
+   <button class="cat-btn" onclick="filterCat(this,'highrisk')">⚠️ High Risk (${hr.length})</button>
+   <button class="cat-btn" onclick="filterCat(this,'lessrisk')">🔶 Less Risk (${lr.length})</button>
+   <button class="cat-btn" onclick="filterCat(this,'satisf')">✅ Satisfactory (${sf.length})</button>
+   <button class="cat-btn" onclick="filterCat(this,'topper')">🏆 Toppers (${tp.length})</button>
+  </div>
+  <div id="sec-ov"><div class="rsec-hd">All ${N} Students<span class="bdg b-blue">${N}</span></div>${buildTbl(cl,th,true,m)}</div>
+  <div id="sec-hr"><div class="rsec-hd">High Risk<span class="bdg b-r">${hr.length}</span></div>${hr.length?buildTbl(hr,th,false,m):'<p style="color:var(--ink3);font-style:italic">None</p>'}</div>
+  <div id="sec-lr"><div class="rsec-hd">Less Risk<span class="bdg b-a">${lr.length}</span></div>${lr.length?buildTbl(lr,th,false,m):'<p style="color:var(--ink3);font-style:italic">None</p>'}</div>
+  <div id="sec-sf"><div class="rsec-hd">Satisfactory<span class="bdg b-g">${sf.length}</span></div>${sf.length?buildTbl(sf,th,false,m):'<p style="color:var(--ink3);font-style:italic">None</p>'}</div>
+  <div id="sec-tp"><div class="rsec-hd">Toppers<span class="bdg b-go">${tp.length}</span></div>${tp.length?buildTbl(tp,th,false,m):'<p style="color:var(--ink3);font-style:italic">None</p>'}</div>
+  <div class="rsec-hd" style="margin-top:2rem">Individual Profiles &amp; Suggestions<span class="bdg b-blue">${N}</span></div>
+  <div class="stu-cards">${cl.map(s=>buildCard(s,th,cr,m)).join('')}</div>
+  <div style="margin-top:2rem;background:linear-gradient(135deg,#0f1117,#1a1d27);border-radius:var(--r);padding:1.75rem;color:#fff">
+   <div style="font-family:'Libre Baskerville',serif;font-size:1.1rem;display:flex;align-items:center;gap:9px;margin-bottom:.5rem">Faculty Action Plan<span style="font-size:10px;font-weight:700;background:rgba(201,145,58,.3);color:var(--gold2);padding:2px 9px;border-radius:20px">AI</span></div>
+   <div id="aiContent" style="font-size:13.5px;color:rgba(255,255,255,.8);line-height:1.9;white-space:pre-wrap"><span style="color:rgba(255,255,255,.4)">Generating…</span></div>
+  </div>
+ </div>`;
+}
+
+/* ═══ SECTION VIEW (Class Teacher) ═══════════════════════════ */
+function refreshSecView(){
+  const sec=CU.section,cfg=getSubCfg(sec);
+  document.getElementById('secSubjectCards').innerHTML=cfg.map((sub,i)=>{
+    const rpt=getRpt(sec,i);
+    return`<div class="subj-card${rpt?' has-report':''}" onclick="${rpt?`showSecTab(${i},null)`:''}" style="${rpt?'cursor:pointer':'cursor:default'}">
+     <div class="subj-num">${i+1}</div><div class="subj-name">${sub.name||'Not configured'}</div><div class="subj-code">${sub.code||''}</div>
+     <span class="subj-badge ${rpt?'sb-data':'sb-none'}">${rpt?`✓ ${rpt.meta.N} students`:'No data'}</span>
+    </div>`;
+  }).join('');
+  const withData=cfg.map((sub,i)=>({sub,i,rpt:getRpt(sec,i)})).filter(x=>x.rpt&&x.sub.name);
+  const wrap=document.getElementById('secTabsArea'),bar=document.getElementById('secTabBar');
+  if(!withData.length){wrap.style.display='none';return;}
+  wrap.style.display='block';
+  bar.innerHTML=withData.map(x=>`<button class="pg-tab has-data" id="stab_${x.i}" onclick="showSecTab(${x.i},this)">${x.sub.name}</button>`).join('');
+  showSecTab(withData[0].i,document.getElementById(`stab_${withData[0].i}`));
+}
+function showSecTab(idx,el){
+  document.querySelectorAll('#secTabBar .pg-tab').forEach(t=>t.classList.remove('active'));
+  if(el)el.classList.add('active');
+  const rpt=getRpt(CU.section,idx);if(!rpt)return;
+  const m=rpt.meta,cl=rpt.classified,N=m.N;
+  const hr=cl.filter(s=>s.cat==='highrisk'),lr=cl.filter(s=>s.cat==='lessrisk'),sf=cl.filter(s=>s.cat==='satisf'),tp=cl.filter(s=>s.cat==='topper');
+  const pct=n=>N?((n/N)*100).toFixed(0)+'%':'0%';
+  document.getElementById('secTabContent').innerHTML=
+    `<div class="action-bar" style="margin-bottom:1rem">
+      <div style="font-size:12.5px;color:var(--ink3)">${m.subN} — ${N} students</div>
+      <div class="action-bar-r">
+        <button class="btn btn-word" onclick="dlSubjectReportWord('${CU.section}',${idx})">📄 Download Subject Report</button>
+      </div>
+    </div>`+buildReportHTML(m,cl,hr,lr,sf,tp,N,pct);
+}
+
+/* ═══ CONSOLIDATED ════════════════════════════════════════════ */
+function genConsolidated(sec){
+  const s=sec||CU?.section;if(!s)return;
+  const cfg=getSubCfg(s),sc=getSecCfg(s);
+  const rpts=cfg.map((_,i)=>getRpt(s,i)).filter(Boolean);
+  if(!rpts.length){alert('No subject reports submitted yet for this section.');return;}
+  const html=buildConHTML(s,cfg,rpts,sc);
+  const target=sec?document.getElementById('drillConContent'):document.getElementById('secConContent');
+  const wrap=sec?document.getElementById('drillConArea'):document.getElementById('secConArea');
+  target.innerHTML=html;wrap.style.display='block';
+  wrap.scrollIntoView({behavior:'smooth'});
+}
+function buildConHTML(sec,cfg,rpts,sc){
+  const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+  const HR=new Set(),LR=new Set();
+  rpts.forEach(r=>r.classified.forEach(s=>{if(s.cat==='highrisk')HR.add(s.name);else if(s.cat==='lessrisk')LR.add(s.name);}));
+  const N=rpts[0]?.meta.N||0;
+  const tabs=rpts.map((r,ri)=>`<button class="pg-tab${ri===0?' active':''}" onclick="swConTab('${sec}',${ri},this)">${r.meta.subN}</button>`).join('');
+  const bodies=rpts.map((r,ri)=>{
+    const m=r.meta,cl=r.classified,Ni=m.N;
+    const hr=cl.filter(s=>s.cat==='highrisk'),lr=cl.filter(s=>s.cat==='lessrisk'),sf=cl.filter(s=>s.cat==='satisf'),tp=cl.filter(s=>s.cat==='topper');
+    const pct=n=>Ni?((n/Ni)*100).toFixed(0)+'%':'0%';
+    return`<div class="con-tab-${sec}" id="ct_${sec}_${ri}" style="display:${ri===0?'block':'none'}">
+     <div class="con-summary"><div class="con-tile"><div class="con-n c-r">${hr.length}</div><div class="con-l c-r">High Risk</div></div><div class="con-tile"><div class="con-n c-a">${lr.length}</div><div class="con-l c-a">Less Risk</div></div><div class="con-tile"><div class="con-n c-g">${sf.length}</div><div class="con-l c-g">Satisfactory</div></div><div class="con-tile"><div class="con-n c-go">${tp.length}</div><div class="con-l c-go">Toppers</div></div><div class="con-tile"><div class="con-n c-b">${Ni}</div><div class="con-l c-b">Total</div></div></div>
+     ${buildTbl(cl,m.th,true,m)}
+    </div>`;
+  }).join('');
+  return`<div class="rpt-hdr">
+   <div class="rpt-hdr-college">HKBK College of Engineering, Bengaluru — AcademiQ Portal</div>
+   <h2>Section ${sec} — Consolidated Performance Report</h2>
+   <p>${sc.dept||rpts[0]?.meta.dept||'—'} | ${sc.sem} | ${sc.year} | ${today}</p>
+   <div class="rpt-meta"><span>Subjects: <strong>${rpts.length}</strong></span><span>Students: <strong>${N}</strong></span><span>High Risk (any): <strong>${HR.size}</strong></span></div>
+  </div>
+  <div class="rpt-body">
+   ${sc.remarks?`<div class="al al-b" style="margin-bottom:1rem"><strong>🗒️ Mentor Remarks:</strong> ${sc.remarks}</div>`:''}
+   <div class="card" style="margin-bottom:1.25rem">
+    <div class="card-hd" style="font-size:1rem">Overall At-Risk (any subject)</div>
+    ${HR.size?`<div class="al al-r">${[...HR].map(n=>`<span class="fchip">${n}</span>`).join('')}</div>`:'<div class="al al-g">✅ No students at high risk across all subjects!</div>'}
+    ${LR.size?`<div class="al al-a"><strong>At Less Risk (any subject):</strong> ${[...LR].join(', ')}</div>`:''}
+   </div>
+   <div class="pg-tabs">${tabs}</div>
+   <div id="ctbody_${sec}">${bodies}</div>
+  </div>`;
+}
+function swConTab(sec,ri,el){
+  document.querySelectorAll(`.con-tab-${sec}`).forEach(c=>c.style.display='none');
+  document.querySelectorAll(`#ctbody_${sec} .pg-tab`).forEach(t=>t.classList.remove('active'));
+  const tab=document.getElementById(`ct_${sec}_${ri}`);if(tab)tab.style.display='block';
+  if(el)el.classList.add('active');
+}
+
+/* ═══ CONSOLIDATED WORD ═══════════════════════════════════════ */
+function dlConsolidatedWord(sec){
+  const s=sec||CU?.section;if(!s){alert('No section.');return;}
+  const cfg=getSubCfg(s),sc=getSecCfg(s);
+  const rpts=cfg.map((_,i)=>getRpt(s,i)).filter(Boolean);
+  if(!rpts.length){alert('No reports available for this section.');return;}
+  const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const HR=new Set(),LR=new Set();
+  rpts.forEach(r=>r.classified.forEach(s2=>{if(s2.cat==='highrisk')HR.add(s2.name);else if(s2.cat==='lessrisk')LR.add(s2.name);}));
+  const catBg={highrisk:'#B91C1C',lessrisk:'#B45309',satisf:'#15803D',topper:'#92400E'};
+  const catLbl={highrisk:'High Risk',lessrisk:'Less Risk',satisf:'Satisfactory',topper:'Topper'};
+  const wTbl=(cl,th,m)=>{
+    if(!cl.length)return'<p style="font-size:9pt;color:#9CA3AF">None</p>';
+    const si2=m.useIA2&&cl.some(s=>s.ia2_v!=null),st=m.useTut,sp=m.usePrev&&cl.some(s=>s.prev!=null);
+    const hdr=`<tr style="background:#1A1A2E"><th style="color:#fff;padding:5pt 7pt;font-size:8.5pt;border:.5pt solid #444;text-align:center">#</th><th style="color:#fff;padding:5pt 7pt;font-size:8.5pt;border:.5pt solid #444">Student</th><th style="color:#fff;padding:5pt 7pt;font-size:8.5pt;border:.5pt solid #444;text-align:center">IA 1</th>${si2?'<th style="color:#fff;padding:5pt 7pt;font-size:8.5pt;border:.5pt solid #444;text-align:center">IA 2</th>':''}<th style="color:#fff;padding:5pt 7pt;font-size:8.5pt;border:.5pt solid #444;text-align:center">Att%</th>${st?'<th style="color:#fff;padding:5pt 7pt;font-size:8.5pt;border:.5pt solid #444;text-align:center">Tut</th>':''}${sp?'<th style="color:#fff;padding:5pt 7pt;font-size:8.5pt;border:.5pt solid #444;text-align:center">Prev</th>':''}<th style="color:#fff;padding:5pt 7pt;font-size:8.5pt;border:.5pt solid #444;text-align:center">Category</th><th style="color:#fff;padding:5pt 7pt;font-size:8.5pt;border:.5pt solid #444">Deficits</th></tr>`;
+    const rows=cl.map((st,ri)=>{const bg=ri%2===0?'#FFF':'#F9FAFB';const ias=st.absent?'Absent':`${st.ia_v}/${th.mIA}`;const def=st.fails.length?st.fails.join(', '):'All clear';return`<tr><td style="background:${bg};padding:5pt 7pt;font-size:8.5pt;text-align:center;border:.5pt solid #E5E7EB">${st.sl}</td><td style="background:${bg};padding:5pt 7pt;font-size:8.5pt;font-weight:700;border:.5pt solid #E5E7EB">${st.name}<br><span style="font-size:7pt;color:#9CA3AF;font-weight:normal">${st.usn}</span></td><td style="background:${bg};padding:5pt 7pt;font-size:8.5pt;text-align:center;border:.5pt solid #E5E7EB;color:${st.absent?'#B91C1C':st.ia_v>=th.tIA?'#15803D':'#B91C1C'};font-weight:700">${ias}</td>${si2?`<td style="background:${bg};padding:5pt 7pt;font-size:8.5pt;text-align:center;border:.5pt solid #E5E7EB">${st.ia2_v!=null?st.ia2_v+'/'+th.mIA:'—'}</td>`:''}<td style="background:${bg};padding:5pt 7pt;font-size:8.5pt;text-align:center;border:.5pt solid #E5E7EB;color:${st.att>=th.tAtt?'#15803D':'#B91C1C'};font-weight:700">${st.att}%</td>${st?`<td style="background:${bg};padding:5pt 7pt;font-size:8.5pt;text-align:center;border:.5pt solid #E5E7EB">${st.tut_v}/${th.mTut}</td>`:''} ${sp?`<td style="background:${bg};padding:5pt 7pt;font-size:8.5pt;text-align:center;border:.5pt solid #E5E7EB">${st.prev!=null?st.prev+'/'+th.mPrev:'—'}</td>`:''}<td style="background:${bg};padding:5pt 7pt;font-size:8.5pt;text-align:center;border:.5pt solid #E5E7EB;color:${catBg[st.cat]};font-weight:700">${catLbl[st.cat]}</td><td style="background:${bg};padding:5pt 7pt;font-size:8pt;border:.5pt solid #E5E7EB;color:${st.fails.length?'#B91C1C':'#15803D'}">${def}</td></tr>`;}).join('');
+    return`<table style="border-collapse:collapse;width:100%;font-family:Arial;margin-bottom:8pt"><thead>${hdr}</thead><tbody>${rows}</tbody></table>`;
+  };
+  // Build subject-wise student classification summary table for first page
+  // Collect all unique student names across all reports
+  const allStudentNames=new Set();
+  rpts.forEach(r=>r.classified.forEach(st=>allStudentNames.add(st.name)));
+  const sortedNames=[...allStudentNames].sort();
+  const catColor={highrisk:'#B91C1C',lessrisk:'#B45309',satisf:'#15803D',topper:'#92400E'};
+  const catLblShort={highrisk:'H.Risk',lessrisk:'L.Risk',satisf:'Satisf.',topper:'Topper'};
+  const catBgShort={highrisk:'#FEF2F2',lessrisk:'#FFFBEB',satisf:'#F0FDF4',topper:'#FEFCE8'};
+  // Build summary table: rows=students, cols=subjects
+  const summaryHdr=`<tr style="background:#1A1A2E">
+    <th style="color:#fff;padding:5pt 7pt;font-size:8pt;border:.5pt solid #444;text-align:center">#</th>
+    <th style="color:#fff;padding:5pt 7pt;font-size:8pt;border:.5pt solid #444">Student Name</th>
+    ${rpts.map(r=>`<th style="color:#fff;padding:5pt 7pt;font-size:8pt;border:.5pt solid #444;text-align:center">${r.meta.subN||'Subject'}<br><span style="font-size:7pt;opacity:.7">${r.meta.subC||''}</span></th>`).join('')}
+    <th style="color:#fff;padding:5pt 7pt;font-size:8pt;border:.5pt solid #444;text-align:center">Worst Status</th>
+  </tr>`;
+  const catPriority={highrisk:0,lessrisk:1,satisf:2,topper:3};
+  const summaryRows=sortedNames.map((nm,idx)=>{
+    const bg=idx%2===0?'#FFF':'#F9FAFB';
+    const cats=rpts.map(r=>{const st=r.classified.find(x=>x.name===nm);return st?st.cat:null;});
+    const worstCat=cats.filter(Boolean).sort((a,b)=>catPriority[a]-catPriority[b])[0]||'satisf';
+    const cells=cats.map(cat=>cat?
+      `<td style="background:${catBgShort[cat]};padding:5pt 7pt;font-size:8pt;text-align:center;border:.5pt solid #E5E7EB;color:${catColor[cat]};font-weight:700">${catLblShort[cat]}</td>`:
+      `<td style="background:${bg};padding:5pt 7pt;font-size:8pt;text-align:center;border:.5pt solid #E5E7EB;color:#9CA3AF">—</td>`
+    ).join('');
+    return`<tr>
+      <td style="background:${bg};padding:5pt 7pt;font-size:8pt;text-align:center;border:.5pt solid #E5E7EB;color:#6B7280">${idx+1}</td>
+      <td style="background:${bg};padding:5pt 7pt;font-size:8pt;font-weight:700;border:.5pt solid #E5E7EB">${nm}</td>
+      ${cells}
+      <td style="background:${catBgShort[worstCat]};padding:5pt 7pt;font-size:8pt;text-align:center;border:.5pt solid #E5E7EB;color:${catColor[worstCat]};font-weight:700">${catLblShort[worstCat]}</td>
+    </tr>`;
+  }).join('');
+  const summaryTable=`<table style="border-collapse:collapse;width:100%;font-family:Arial;margin-bottom:12pt"><thead>${summaryHdr}</thead><tbody>${summaryRows}</tbody></table>`;
+
+  const subSecs=rpts.map(r=>{
+    const m=r.meta,cl=r.classified,N=m.N,th=m.th;
+    const hr=cl.filter(x=>x.cat==='highrisk'),lr=cl.filter(x=>x.cat==='lessrisk'),sf=cl.filter(x=>x.cat==='satisf'),tp=cl.filter(x=>x.cat==='topper');
+    const pct=n=>N?((n/N)*100).toFixed(0)+'%':'0%';
+    return`<div style="page-break-before:always"><h2 style="font-family:Georgia,serif;font-size:13pt;color:#7B1E2E;margin:0 0 6pt;border-bottom:2pt solid #7B1E2E;padding-bottom:4pt">${m.subN} (${m.subC}) — ${m.fac}${m.desig?' · '+m.desig:''}</h2>
+    <table style="border-collapse:collapse;width:100%;margin:0 0 8pt"><tr>
+     <td style="background:#FEF2F2;padding:8pt;text-align:center;border:1pt solid #E5E7EB"><span style="font-size:18pt;font-weight:700;color:#B91C1C">${hr.length}</span><br><span style="font-size:7.5pt;color:#B91C1C;font-weight:700">HIGH RISK (${pct(hr.length)})</span></td>
+     <td style="background:#FFFBEB;padding:8pt;text-align:center;border:1pt solid #E5E7EB"><span style="font-size:18pt;font-weight:700;color:#B45309">${lr.length}</span><br><span style="font-size:7.5pt;color:#B45309;font-weight:700">LESS RISK (${pct(lr.length)})</span></td>
+     <td style="background:#F0FDF4;padding:8pt;text-align:center;border:1pt solid #E5E7EB"><span style="font-size:18pt;font-weight:700;color:#15803D">${sf.length}</span><br><span style="font-size:7.5pt;color:#15803D;font-weight:700">SATISFACTORY (${pct(sf.length)})</span></td>
+     <td style="background:#FEFCE8;padding:8pt;text-align:center;border:1pt solid #E5E7EB"><span style="font-size:18pt;font-weight:700;color:#92400E">${tp.length}</span><br><span style="font-size:7.5pt;color:#92400E;font-weight:700">TOPPERS (${pct(tp.length)})</span></td>
+    </tr></table>
+    ${wTbl(cl,th,m)}</div>`;
+  }).join('');
+  const doc=`<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"><style>@page{size:595.3pt 841.9pt;margin:45pt}body{font-family:Arial;font-size:10pt;color:#111}</style></head><body>
+  <div style="background:#7B1E2E;padding:16pt 22pt;margin-bottom:12pt;border-radius:6pt"><div style="font-family:Georgia,serif;font-size:20pt;color:#fff">Section ${s} — Consolidated Performance Report</div><div style="color:rgba(255,255,255,.5);font-size:9pt;margin-top:4pt">HKBK College of Engineering, Bengaluru · AcademiQ Portal · ${today}</div></div>
+  <div style="height:3pt;background:linear-gradient(90deg,#7B1E2E,#C9913A,#E8AD52,#C9913A,#7B1E2E);margin-bottom:12pt"></div>
+  ${sc.remarks?`<div style="background:#EFF6FF;border-left:4pt solid #3B82F6;padding:10pt 14pt;margin-bottom:12pt;border-radius:4pt;color:#1E40AF"><strong>🗒️ Mentor Remarks:</strong> ${sc.remarks}</div>`:''}
+  <h2 style="font-family:Georgia,serif;font-size:13pt;color:#1A1A2E;border-bottom:2pt solid #E5E7EB;padding-bottom:4pt;margin:0 0 8pt">Overall At-Risk Summary</h2>
+  <table style="border-collapse:collapse;width:100%;margin-bottom:16pt"><tr>
+   <td style="background:#FEF2F2;padding:10pt;text-align:center;border:1pt solid #E5E7EB;width:50%"><span style="font-size:22pt;font-weight:700;color:#B91C1C">${HR.size}</span><br><span style="font-size:8.5pt;color:#B91C1C;font-weight:700">Students at High Risk (any subject)</span><br><span style="font-size:8pt;color:#9CA3AF">${[...HR].join(' · ')||'None'}</span></td>
+   <td style="background:#FFFBEB;padding:10pt;text-align:center;border:1pt solid #E5E7EB;width:50%"><span style="font-size:22pt;font-weight:700;color:#B45309">${LR.size}</span><br><span style="font-size:8.5pt;color:#B45309;font-weight:700">Students at Less Risk (any subject)</span><br><span style="font-size:8pt;color:#9CA3AF">${[...LR].join(' · ')||'None'}</span></td>
+  </tr></table>
+  <h2 style="font-family:Georgia,serif;font-size:13pt;color:#1A1A2E;border-bottom:2pt solid #E5E7EB;padding-bottom:4pt;margin:0 0 8pt">Subject-wise Student Classification Summary</h2>
+  <p style="font-size:8.5pt;color:#6B7280;margin-bottom:8pt">The table below shows each student's classification per subject. H.Risk = High Risk, L.Risk = Less Risk, Satisf. = Satisfactory, Topper = Topper.</p>
+  ${summaryTable}
+  ${subSecs}
+  <div style="margin-top:20pt;padding-top:8pt;border-top:.5pt solid #D1D5DB;font-size:8pt;color:#9CA3AF;text-align:center">HKBK College of Engineering, Bengaluru · AcademiQ Portal · ${today}</div>
+  </body></html>`;
+  const blob=new Blob(['\ufeff'+doc],{type:'application/msword;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Section_${s}_Consolidated_Report.doc`;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+
+/* ═══ ALL SECTIONS (HOD/Principal/Admin) ═════════════════════ */
+let drillSec=null;
+function renderAllSec(){
+  const grid=document.getElementById('allSecGrid');if(!grid)return;
+  grid.innerHTML=SECTIONS.map(s=>{
+    const cfg=getSubCfg(s),rc=cfg.filter((_,i)=>!!getRpt(s,i)).length,cc=cfg.filter(c=>c.name).length;
+    return`<div class="sec-ov-card" onclick="drillSection('${s}')">
+     <div class="sec-ov-id">Sec ${s}</div>
+     <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3)">Section ${s}</div>
+     <div class="sec-ov-sub">${cc}/5 subjects configured</div>
+     ${rc?`<div style="margin-top:.4rem"><span class="stored-bdg"><span class="live-dot"></span>${rc} report${rc>1?'s':''}</span></div>`:'<div style="margin-top:.4rem;font-size:10px;color:var(--ink4)">No reports yet</div>'}
+    </div>`;
+  }).join('');
+}
+function drillSection(sec){
+  drillSec=sec;
+  document.getElementById('drillTitle').textContent=`Section ${sec} — Subject Reports`;
+  document.getElementById('drillArea').style.display='block';
+  document.getElementById('drillConArea').style.display='none';
+  const cfg=getSubCfg(sec);
+  document.getElementById('drillSubCards').innerHTML=cfg.map((sub,i)=>{
+    const rpt=getRpt(sec,i);
+    return`<div class="subj-card${rpt?' has-report':''}" onclick="${rpt?`drillTab(${i},'${sec}',null)`:''}" style="${rpt?'cursor:pointer':'cursor:default'}">
+     <div class="subj-num">${i+1}</div><div class="subj-name">${sub.name||'Not set'}</div><div class="subj-code">${sub.code||''}</div>
+     <span class="subj-badge ${rpt?'sb-data':'sb-none'}">${rpt?`✓ ${rpt.meta.N} students`:'No data'}</span>
+    </div>`;
+  }).join('');
+  const wd=cfg.map((sub,i)=>({sub,i,rpt:getRpt(sec,i)})).filter(x=>x.rpt&&x.sub.name);
+  const bar=document.getElementById('drillTabBar');
+  bar.innerHTML=wd.map(x=>`<button class="pg-tab has-data" id="dtab_${x.i}" onclick="drillTab(${x.i},'${sec}',this)">${x.sub.name}</button>`).join('');
+  if(wd.length)drillTab(wd[0].i,sec,document.getElementById(`dtab_${wd[0].i}`));
+  document.getElementById('drillArea').scrollIntoView({behavior:'smooth'});
+}
+function drillTab(idx,sec,el){
+  document.querySelectorAll('#drillTabBar .pg-tab').forEach(t=>t.classList.remove('active'));
+  if(el)el.classList.add('active');
+  const rpt=getRpt(sec,idx);if(!rpt)return;
+  const m=rpt.meta,cl=rpt.classified,N=m.N;
+  const hr=cl.filter(s=>s.cat==='highrisk'),lr=cl.filter(s=>s.cat==='lessrisk'),sf=cl.filter(s=>s.cat==='satisf'),tp=cl.filter(s=>s.cat==='topper');
+  const pct=n=>N?((n/N)*100).toFixed(0)+'%':'0%';
+  document.getElementById('drillTabContent').innerHTML=
+    `<div class="action-bar" style="margin-bottom:1rem">
+      <div style="font-size:12.5px;color:var(--ink3)">${m.subN} — ${N} students</div>
+      <div class="action-bar-r">
+        <button class="btn btn-word" onclick="dlSubjectReportWord('${sec}',${idx})">📄 Download Subject Report</button>
+      </div>
+    </div>`+buildReportHTML(m,cl,hr,lr,sf,tp,N,pct);
+}
+function closeDrill(){document.getElementById('drillArea').style.display='none';drillSec=null;}
+
+/* ═══ INIT SHEET ON PAGE LOAD ════════════════════════════════ */
+document.addEventListener('DOMContentLoaded',()=>{
+  if(document.getElementById('sht-body'))initSheet();
+  checkSession();
+});
+/* ═══ XLSX/CSV PARSER ══════════════════════════════════════════ */
+async function parseXLSX(buf){
+  const bytes=new Uint8Array(buf),zip=await unzip(bytes);
+  const ss=parseSS(zip['xl/sharedStrings.xml']||'');
+  const sp=resSheet(zip['xl/workbook.xml']||'',zip);
+  return parseWS(zip[sp]||zip['xl/worksheets/sheet1.xml']||'',ss);
+}
+async function unzip(bytes){
+  const f={};let i=0;const pend=[];
+  while(i<bytes.length-4){
+    if(bytes[i]===0x50&&bytes[i+1]===0x4B&&bytes[i+2]===0x03&&bytes[i+3]===0x04){
+      const comp=bytes[i+8]|(bytes[i+9]<<8),csz=bytes[i+18]|(bytes[i+19]<<8)|(bytes[i+20]<<16)|(bytes[i+21]<<24);
+      const fl=bytes[i+26]|(bytes[i+27]<<8),el=bytes[i+28]|(bytes[i+29]<<8),fs=i+30;
+      const nm=new TextDecoder().decode(bytes.slice(fs,fs+fl));
+      const ds=fs+fl+el,data=bytes.slice(ds,ds+csz);
+      if(nm.endsWith('.xml')||nm.endsWith('.rels')){
+        if(comp===0)f[nm]=new TextDecoder('utf-8',{fatal:false}).decode(data);
+        else if(comp===8)pend.push({nm,data});
+      }
+      i=ds+csz;
+    }else i++;
+  }
+  for(const{nm,data}of pend){
+    try{const ds=new DecompressionStream('deflate-raw'),w=ds.writable.getWriter();w.write(data);w.close();const ch=[],r=ds.readable.getReader();while(true){const{done,value}=await r.read();if(done)break;ch.push(value);}const tot=ch.reduce((a,c)=>a+c.length,0),out=new Uint8Array(tot);let off=0;for(const c of ch){out.set(c,off);off+=c.length;}f[nm]=new TextDecoder('utf-8',{fatal:false}).decode(out);}catch(e){}
+  }
+  return f;
+}
+function parseSS(xml){const a=[],re=/<si[^>]*>([\s\S]*?)<\/si>/g;let m;while((m=re.exec(xml))!==null){const r=/<t[^>]*>([\s\S]*?)<\/t>/g;let t='',tm;while((tm=r.exec(m[1]))!==null)t+=dx(tm[1]);a.push(t);}return a;}
+function resSheet(wb,zip){const m=wb.match(/r:id="(rId\d+)"/);if(!m)return'xl/worksheets/sheet1.xml';const rels=zip['xl/_rels/workbook.xml.rels']||'';const rm=new RegExp('Id="'+m[1]+'"[^>]*Target="([^"]+)"').exec(rels);if(!rm)return'xl/worksheets/sheet1.xml';const t=rm[1].replace(/^\/?/,'');return t.startsWith('xl/')?t:'xl/'+t;}
+function parseWS(xml,ss){const rows=[],rr=/<row[^>]*>([\s\S]*?)<\/row>/g;let rm;while((rm=rr.exec(xml))!==null){const cells={},cr=/<c r="([A-Z]+)\d+"([^>]*)>([\s\S]*?)<\/c>/g;let cm;while((cm=cr.exec(rm[1]))!==null){const col=cm[1],attrs=cm[2],inner=cm[3],t=(attrs.match(/t="([^"]+)"/))||[];const vm=inner.match(/<v>([\s\S]*?)<\/v>/),val=vm?vm[1]:'';let cv='';if(t[1]==='s')cv=ss[parseInt(val)]||'';else if(t[1]==='str'||t[1]==='inlineStr'){const im=inner.match(/<t[^>]*>([\s\S]*?)<\/t>/);cv=im?dx(im[1]):val;}else cv=val;cells[col]=cv;}if(Object.keys(cells).length){const mx=Object.keys(cells).reduce((mx,c)=>Math.max(mx,c2n(c)),0),arr=[];for(let i=1;i<=mx;i++)arr.push(cells[n2c(i)]||'');rows.push(arr);}}return rows;}
+function c2n(c){let n=0;for(let i=0;i<c.length;i++)n=n*26+(c.charCodeAt(i)-64);return n;}
+function n2c(n){let s='';while(n>0){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26);}return s;}
+function dx(s){return s.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(+n));}
+function parseCSV(txt){return txt.split(/\r?\n/).map(line=>{const c=[];let cur='',inQ=false;for(let i=0;i<line.length;i++){if(line[i]==='"')inQ=!inQ;else if(line[i]===','&&!inQ){c.push(cur.trim());cur='';}else cur+=line[i];}c.push(cur.trim());return c;}).filter(r=>r.some(c=>c!==''));}
+
+
+
+/* ═══ FILE HANDLING ═════════════════════════════════════════════ */
+// File input handler (inline import, not legacy upload zone)
+const _fi=document.getElementById('fileInput');
+if(_fi)_fi.addEventListener('change',e=>{if(e.target.files[0])processFile(e.target.files[0]);});
+const uz=document.getElementById('uploadZone');
+if(uz){
+  uz.addEventListener('dragover',e=>{e.preventDefault();uz.classList.add('drag');});
+  uz.addEventListener('dragleave',()=>uz.classList.remove('drag'));
+  uz.addEventListener('drop',e=>{e.preventDefault();uz.classList.remove('drag');if(e.dataTransfer.files[0])processFile(e.dataTransfer.files[0]);});
+}
+
+async function processFile(file){
+  document.getElementById('fname').textContent='⏳ Reading '+file.name+'…';
+  const ext=file.name.split('.').pop().toLowerCase(),reader=new FileReader();
+  if(ext==='csv'){reader.onload=e=>{rawData=parseCSV(e.target.result);onLoaded(file.name);};reader.readAsText(file);}
+  else{reader.onload=async e=>{const d=await parseXLSX(e.target.result);if(d&&d.length){rawData=d;onLoaded(file.name);}else{rawData=parseCSV(new TextDecoder('utf-8',{fatal:false}).decode(new Uint8Array(e.target.result)));if(rawData.length)onLoaded(file.name);else alert('Cannot parse. Try saving as CSV.');}};reader.readAsArrayBuffer(file);}
+}
+function onLoaded(name){
+  document.getElementById('fname').textContent='✅ '+name+' — '+rawData.length+' rows loaded';
+  autoMap();
+  document.getElementById('colMapWrap').style.display='block';
+  document.getElementById('analyseBtn').disabled=false;
+}
+function autoMap(){
+  let bR=0,bS=0;for(let i=0;i<Math.min(rawData.length,10);i++){const s=rawData[i].filter(c=>String(c).trim()!=='').length;if(s>bS){bS=s;bR=i;}}
+  document.getElementById('hRow').value=bR+1;
+  const hdrs=rawData[bR].map((c,i)=>({i,n:String(c).trim()})).filter(h=>h.n);
+  ['c_sl','c_usn','c_name','c_ia','c_att','c_tut','c_prev'].forEach(id=>{const sel=document.getElementById(id);if(!sel)return;sel.innerHTML='<option value="">— none —</option>'+hdrs.map(h=>`<option value="${h.i}">${h.n}</option>`).join('');});
+  const g=(keys,id)=>{const h=hdrs.find(c=>keys.some(k=>c.n.toLowerCase().includes(k)));if(h&&document.getElementById(id))document.getElementById(id).value=String(h.i);};
+  g(['sl','no','sno'],'c_sl');g(['usn','roll','id'],'c_usn');g(['name','student'],'c_name');
+  g(['ia','internal','mark'],'c_ia');g(['attend','att'],'c_att');g(['tut','tutorial'],'c_tut');g(['prev','sem','1st','ist'],'c_prev');
+
+  // Multi-subject mode: detect subject columns
+  if(uploadMode==='multi'){
+    const subHdrs=hdrs.filter(h=>/(ia|marks|tut|tutorial)/i.test(h.n));
+    const mf=document.getElementById('multi-map-fields');
+    const SUBJECTS=['Mathematics','Physics','Chemistry','Engineering Drawing','Professional Communication'];
+    document.getElementById('multi-map').style.display='block';
+    mf.innerHTML=SUBJECTS.map((sub,si)=>`
+      <div style="display:grid;grid-template-columns:140px 1fr 1fr 1fr;gap:.5rem;align-items:center;padding:.5rem;background:var(--card2);border-radius:5px;border:1px solid var(--border2)">
+        <div style="font-size:12px;font-weight:700;color:var(--ink2)">${sub}</div>
+        <div class="fg"><label style="font-size:10px">IA 1 Marks ★</label><select id="ms_ia_${si}" style="height:34px;font-size:12px"><option value="">— none —</option>${hdrs.map(h=>`<option value="${h.i}">${h.n}</option>`).join('')}</select></div>
+        <div class="fg"><label style="font-size:10px">Attendance ★</label><select id="ms_att_${si}" style="height:34px;font-size:12px"><option value="">— use global —</option>${hdrs.map(h=>`<option value="${h.i}">${h.n}</option>`).join('')}</select></div>
+        <div class="fg"><label style="font-size:10px">Tutorial</label><select id="ms_tut_${si}" style="height:34px;font-size:12px"><option value="">— none —</option>${hdrs.map(h=>`<option value="${h.i}">${h.n}</option>`).join('')}</select></div>
+      </div>`).join('');
+    // Auto-detect subject columns
+    const SUBJECT_KEYS=[['math'],['phys','basic sci'],['main.*1','paper.*1','sub.*1'],['main.*2','paper.*2','sub.*2'],['main.*3','paper.*3','sub.*3']];
+    SUBJECTS.forEach((sub,si)=>{
+      const keys=SUBJECT_KEYS[si];
+      const matchKey=(h,kArr)=>kArr.some(k=>new RegExp(k,'i').test(h.n));
+      const iaH=hdrs.find(h=>matchKey(h,keys)&&/(ia.?1|ia marks|ia-1)/i.test(h.n));
+      const tutH=hdrs.find(h=>matchKey(h,keys)&&/(tut|tutorial|lab)/i.test(h.n));
+      const ia2H=hdrs.find(h=>matchKey(h,keys)&&/(ia.?2|ia-2)/i.test(h.n));
+      if(iaH&&document.getElementById(`ms_ia_${si}`))document.getElementById(`ms_ia_${si}`).value=String(iaH.i);
+      if(tutH&&document.getElementById(`ms_tut_${si}`))document.getElementById(`ms_tut_${si}`).value=String(tutH.i);
+    });
+  }
+}
+
+
+/* ═══ TABLE ═════════════════════════════════════════════════════ */
+const bar=(v,mx,ok)=>{const p=Math.min(100,Math.round((v/mx)*100));const c=ok?'#16A34A':p>50?'#B45309':'#B91C1C';return`<div class="pbar"><div class="pfill" style="width:${p}%;background:${c}"></div></div>`;};
+
+function buildTbl(students,th,showCat,m){
+  if(!students.length)return'<p style="color:var(--ink3);font-style:italic;padding:.5rem 0">No students.</p>';
+  const showPrev=m.usePrev&&students.some(s=>s.prev!==null),showTut=m.useTut,showIA2=m.useIA2&&students.some(s=>s.ia2_v!==undefined&&s.ia2_v!==null);
+  const catLbl={highrisk:'⚠️ High Risk',lessrisk:'🔶 Less Risk',satisf:'✅ Satisfactory',topper:'🏆 Topper'};
+  const catCls={highrisk:'b-r',lessrisk:'b-a',satisf:'b-g',topper:'b-go'};
+  const rows=students.map(s=>{
+    const ia_s=s.absent?'Absent':`${s.ia_v}/${th.mIA}`;
+    const ia2_s=s.ia2_v!=null?`${s.ia2_v}/${th.mIA}`:'—';
+    const ia_c=s.absent?'vr':s.ia_v>=th.tIA?'vg':s.ia_v<10?'vr':'va';
+    const ia2_c=s.ia2_v==null?'':s.ia2_v>=th.tIA?'vg':s.ia2_v<10?'vr':'va';
+    const att_c=s.att>=th.tAtt?'vg':s.att<50?'vr':'va';
+    const tut_c=s.tut_v>=th.tTut?'vg':s.tut_v<15?'vr':'va';
+    const prev_c=s.prev===null?'':s.prev>=th.tPrev?'vg':'vr';
+    const def=s.fails.length?s.fails.map(f=>`<span class="fchip">${f.split(' <')[0]}</span>`).join(''):'<span class="gchip">All clear</span>';
+    return`<tr>
+      <td class="td-sl">${s.sl}</td>
+      <td><div class="td-name">${s.name}</div><div class="td-usn">${s.usn}</div>${s.prevFail?'<span class="fchip" style="font-size:10px;margin-top:3px">Prev sem failed</span>':''}</td>
+      <td class="${ia_c}">${ia_s}${!s.absent?bar(s.ia_v,th.mIA,s.ia_v>=th.tIA):''}</td>
+      <td class="${att_c}">${s.att}%${bar(s.att,100,s.att>=th.tAtt)}</td>
+      ${showIA2?`<td class="${ia2_c}">${ia2_s}${s.ia2_v!=null?bar(s.ia2_v,th.mIA,s.ia2_v>=th.tIA):''}</td>`:''}
+      ${showTut?`<td class="${tut_c}">${s.tut_v}/${th.mTut}${bar(s.tut_v,th.mTut,s.tut_v>=th.tTut)}</td>`:''}
+      ${showPrev?`<td class="${prev_c}">${s.prev!==null?s.prev+'/'+th.mPrev:'—'}${s.prev!==null?bar(s.prev,th.mPrev,s.prev>=th.tPrev):''}</td>`:''}
+      ${showCat?`<td><span class="bdg ${catCls[s.cat]}" style="font-size:11px;padding:3px 8px">${catLbl[s.cat]}</span></td>`:''}
+      <td>${def}</td>
+    </tr>`;
+  }).join('');
+  return`<div class="tbl-wrap"><table>
+    <thead><tr><th>#</th><th>Student</th><th>IA 1 Marks</th>${showIA2?'<th>IA 2 Marks</th>':''}<th>Attendance</th>${showTut?'<th>Tutorial</th>':''}${showPrev?'<th>Prev Sem</th>':''}${showCat?'<th>Category</th>':''}<th>Deficits</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>`;
+}
+
+
+/* ═══ STUDENT CARD ══════════════════════════════════════════════ */
+function buildCard(s,th,cr,m){
+  const suggs=getSugg(s,th,cr);
+  const catLabel={highrisk:'⚠️ At High Risk',lessrisk:'🔶 At Less Risk',satisf:'✅ Satisfactory',topper:'🏆 Potential Topper'};
+  const catCls={highrisk:'c-hr',lessrisk:'c-lr',satisf:'c-sf',topper:'c-tp'};
+  const ia_c=s.absent?'#B91C1C':s.ia_v>=th.tIA?'#16A34A':s.ia_v<10?'#B91C1C':'#B45309';
+  const att_c=s.att>=th.tAtt?'#16A34A':s.att<50?'#B91C1C':'#B45309';
+  const tut_c=s.tut_v>=th.tTut?'#16A34A':s.tut_v<15?'#B91C1C':'#B45309';
+  const prev_c=s.prev===null?'#9CA3AF':s.prev>=th.tPrev?'#16A34A':'#B91C1C';
+  const pw=c=>c==='#16A34A'?'#16A34A':c==='#B91C1C'?'#B91C1C':'#B45309';
+  const defTags=s.fails.length?s.fails.map(f=>`<span class="def-tag">✗ ${f}</span>`).join('')+'<span class="ok-tag" style="margin-left:4px">✓ All clear</span>':'<span class="ok-tag">✓ All minimum criteria met</span>';
+
+  const scoreCols=[];
+  const sc=(bg,c,val,lbl,pct)=>`<div class="score-box" style="background:${bg}"><div class="score-val" style="color:${c}">${val}</div><div class="score-lbl">${lbl}</div><div style="height:4px;border-radius:2px;background:#E5E7EB;margin:5px auto 0;max-width:48px"><div style="height:100%;border-radius:2px;width:${pct}%;background:${pw(c)}"></div></div></div>`;
+
+  const ia_bg=s.absent?'#FEF2F2':s.ia_v>=th.tIA?'#F0FDF4':'#FEF2F2';
+  const att_bg=s.att>=th.tAtt?'#F0FDF4':s.att<50?'#FEF2F2':'#FFFBEB';
+  const tut_bg=s.tut_v>=th.tTut?'#F0FDF4':s.tut_v<15?'#FEF2F2':'#FFFBEB';
+  const prev_bg=s.prev===null?'#F9FAFB':s.prev>=th.tPrev?'#F0FDF4':'#FEF2F2';
+
+  scoreCols.push(sc(ia_bg,ia_c,s.absent?'Absent':s.ia_v+'/'+th.mIA,'IA 1 Marks',s.absent?0:Math.min(100,Math.round((s.ia_v/th.mIA)*100))));
+  if(m.useIA2&&s.ia2_v!=null){const ia2bg=s.ia2_v>=th.tIA?'#F0FDF4':'#FEF2F2';const ia2cc=s.ia2_v>=th.tIA?'#16A34A':s.ia2_v<10?'#B91C1C':'#B45309';scoreCols.push(sc(ia2bg,ia2cc,s.ia2_v+'/'+th.mIA,'IA 2 Marks',Math.min(100,Math.round((s.ia2_v/th.mIA)*100))));}
+  scoreCols.push(sc(att_bg,att_c,s.att+'%','Attendance',Math.min(100,s.att)));
+  if(m.useTut)scoreCols.push(sc(tut_bg,tut_c,s.tut_v+'/'+th.mTut,'Tutorial',Math.min(100,Math.round((s.tut_v/th.mTut)*100))));
+  if(m.usePrev)scoreCols.push(sc(prev_bg,prev_c,s.prev!==null?s.prev+'/'+th.mPrev:'—','Prev Sem',s.prev!==null?Math.min(100,Math.round((s.prev/th.mPrev)*100)):0));
+
+  return`<div class="stu-card" data-cat="${s.cat}">
+    <div class="stu-hdr">
+      <div class="stu-id"><div class="stu-sl">${s.sl}</div><div><div class="stu-nm">${s.name}</div><div class="stu-usn">${s.usn}</div></div></div>
+      <div class="stu-cat-lbl ${catCls[s.cat]}">${catLabel[s.cat]}</div>
+    </div>
+    <div class="stu-scores">${scoreCols.join('')}</div>
+    <div class="stu-body">
+      <div style="margin-bottom:.875rem"><div class="sugg-lbl" style="margin-bottom:.4rem">Performance vs Thresholds</div><div class="stu-defs">${defTags}</div></div>
+      <div class="sugg-lbl">Faculty Recommendations</div>
+      <div class="sugg-list">${suggs.map((sg,i)=>`<div class="sugg-item ${sg.p?'pr':sg.g?'gd':''}"><span class="sugg-n">${i+1}</span><span>${sg.t}</span></div>`).join('')}</div>
+    </div>
+  </div>`;
+}
+
+
+/* ═══ CAT FILTER ════════════════════════════════════════════════ */
+function filterCat(el,cat){
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');
+  document.querySelectorAll('.stu-card').forEach(c=>c.style.display=(cat==='all'||c.dataset.cat===cat)?'block':'none');
+  ['sec-ov','sec-hr','sec-lr','sec-sf','sec-tp'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=(cat==='all'||id.includes(cat.replace('risk','')))?'block':'none';});
+}
+
+
+/* ═══ AI ═════════════════════════════════════════════════════════ */
+async function triggerAI(hr,lr,sf,tp,N,m){
+  const hrS=hr.slice(0,5).map(s=>`${s.name}(IA:${s.absent?'Absent':s.ia_v},Att:${s.att}%${m.useTut?',Tut:'+s.tut_v:''})`).join('; ');
+  const tS=tp.slice(0,3).map(s=>`${s.name}(IA:${s.ia_v},Att:${s.att}%)`).join('; ');
+  const factors=['Att≥'+m.th.tAtt+'%','IA≥'+m.th.tIA+'/'+m.th.mIA];
+  if(m.useTut)factors.push('Tutorial≥'+m.th.tTut+'/'+m.th.mTut);
+  if(m.usePrev)factors.push('PrevSem≥'+m.th.tPrev+'/'+m.th.mPrev);
+  const prompt=`You are a senior professor at HKBK College of Engineering, Bengaluru, reviewing ${m.sect}, ${m.dept}, ${m.sem} (${m.yr}).
+Subject: ${m.subN} (${m.subC}) — ${m.ia} Report
+Total: ${N} | High Risk: ${hr.length} | Less Risk: ${lr.length} | Satisfactory: ${sf.length} | Toppers: ${tp.length}
+Active thresholds: ${factors.join(', ')}
+High-risk sample: ${hrS||'none'} | Toppers: ${tS||'none yet'}
+Provide a concise faculty action plan in exactly 6 numbered points:
+1. Immediate intervention for high-risk students
+2. Attendance recovery strategy
+3. Academic remediation for low IA scores
+4. Support for borderline less-risk students
+5. Topper development and recognition
+6. Timeline with milestones for the rest of semester
+Be specific and practical. Plain text only.`;
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:prompt}]})});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const data=await res.json();
+    aiTxt=(data.content||[]).map(b=>b.text||'').join('');
+    const el=document.getElementById('aiContent');if(el)el.textContent=aiTxt;
+  }catch(e){aiTxt='';const el=document.getElementById('aiContent');if(el)el.innerHTML=`<span style="color:rgba(255,255,255,.4)">⚡ AI recommendations require internet. All other features work offline.\n${e.message}</span>`;}
+}
+
+
+/* ═══ EXPORT CSV ════════════════════════════════════════════════ */
+function exportCSV(){
+  const cl=uploadMode==='multi'&&allSubjectReports.length?allSubjectReports[0].classified:classified;
+  if(!cl||!cl.length)return;
+  const lbl={highrisk:'At High Risk',lessrisk:'At Less Risk',satisf:'Satisfactory',topper:'Potential Topper'};
+  const hdrs=['Sl.No','USN','Name','IA Marks','Attendance %'];
+  if(repMeta.useTut)hdrs.push('Tutorial');if(repMeta.usePrev)hdrs.push('Prev Sem');hdrs.push('Category','Deficits');
+  const rows=[hdrs];
+  cl.forEach(s=>{const r=[s.sl,s.usn,s.name,s.absent?'Absent':(s.ia??''),s.att];if(repMeta.useTut)r.push(s.tut_v);if(repMeta.usePrev)r.push(s.prev??'');r.push(lbl[s.cat],s.fails.join(' | '));rows.push(r);});
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`${(repMeta.sect||'Section').replace(/\s/g,'_')}_${repMeta.ia}_Report.csv`;a.click();
+}
+
+
+/* ═══ WORD REPORT ════════════════════════════════════════════════ */
+function downloadWord(){
+  const m=repMeta,th=m.th,cr=m.cr;
+  const cl=uploadMode==='multi'&&allSubjectReports.length?allSubjectReports[0].classified:classified;
+  if(!cl||!cl.length){alert('Please run analysis first.');return;}
+  const N=m.N||cl.length,pct=n=>N?((n/N)*100).toFixed(0)+'%':'0%';
+  const hr=m.hr||cl.filter(s=>s.cat==='highrisk'),lr=m.lr||cl.filter(s=>s.cat==='lessrisk');
+  const sf=m.sf||cl.filter(s=>s.cat==='satisf'),tp=m.tp||cl.filter(s=>s.cat==='topper');
+
+  const wV=(v,ok,warn)=>`<span style="color:${ok?'#15803D':warn?'#B45309':'#B91C1C'};font-weight:700">${v}</span>`;
+  function wTbl(students){
+    if(!students.length)return'<p style="color:#9CA3AF;font-style:italic">No students.</p>';
+    const sp=m.usePrev&&students.some(s=>s.prev!==null),st=m.useTut;
+    const catColor={highrisk:'#B91C1C',lessrisk:'#B45309',satisf:'#15803D',topper:'#92400E'};
+    const catLabel={highrisk:'High Risk',lessrisk:'Less Risk',satisf:'Satisfactory',topper:'Topper'};
+    const rows=students.map((s,i)=>{const bg=i%2===0?'#FFF':'#F9FAFB';const ia_s=s.absent?'Absent':`${s.ia_v}/${th.mIA}`;const def=s.fails.length?s.fails.join(' | '):'All criteria met';const dc=s.fails.length?'#B91C1C':'#15803D';
+    return`<tr><td style="background:${bg};padding:5pt 7pt;font-size:9pt;text-align:center;font-weight:700;color:#6B7280;border:0.5pt solid #E5E7EB">${s.sl}</td><td style="background:${bg};padding:5pt 7pt;font-size:9pt;font-weight:700;border:0.5pt solid #E5E7EB">${s.name}<br><span style="font-size:7.5pt;color:#9CA3AF;font-family:monospace;font-weight:normal">${s.usn}</span></td><td style="background:${bg};padding:5pt 7pt;font-size:9pt;text-align:center;border:0.5pt solid #E5E7EB">${s.absent?'<span style="color:#B91C1C;font-weight:700">Absent</span>':wV(ia_s,s.ia_v>=th.tIA,s.ia_v>=th.tIA*.8)}</td><td style="background:${bg};padding:5pt 7pt;font-size:9pt;text-align:center;border:0.5pt solid #E5E7EB">${wV(s.att+'%',s.att>=th.tAtt,s.att>=th.tAtt*.9)}</td>${st?`<td style="background:${bg};padding:5pt 7pt;font-size:9pt;text-align:center;border:0.5pt solid #E5E7EB">${wV(s.tut_v+'/'+th.mTut,s.tut_v>=th.tTut,s.tut_v>=th.tTut*.9)}</td>`:''} ${sp?`<td style="background:${bg};padding:5pt 7pt;font-size:9pt;text-align:center;border:0.5pt solid #E5E7EB">${s.prev!==null?wV(s.prev+'/'+th.mPrev,s.prev>=th.tPrev,s.prev>=th.tPrev*.9):'—'}</td>`:''}<td style="background:${bg};padding:5pt 7pt;font-size:9pt;text-align:center;border:0.5pt solid #E5E7EB"><span style="color:${catColor[s.cat]};font-weight:700">${catLabel[s.cat]}</span></td><td style="background:${bg};padding:5pt 7pt;font-size:8.5pt;border:0.5pt solid #E5E7EB;color:${dc}">${def}</td></tr>`;}).join('');
+    return`<table style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;margin:8pt 0 14pt"><thead><tr style="background:#1A1A2E"><th style="color:#fff;padding:6pt 7pt;font-size:9pt;border:0.5pt solid #444;text-align:center;width:28pt">#</th><th style="color:#fff;padding:6pt 7pt;font-size:9pt;border:0.5pt solid #444">Student</th><th style="color:#fff;padding:6pt 7pt;font-size:9pt;border:0.5pt solid #444;text-align:center">IA Marks</th><th style="color:#fff;padding:6pt 7pt;font-size:9pt;border:0.5pt solid #444;text-align:center">Attend.</th>${st?'<th style="color:#fff;padding:6pt 7pt;font-size:9pt;border:0.5pt solid #444;text-align:center">Tutorial</th>':''}${sp?'<th style="color:#fff;padding:6pt 7pt;font-size:9pt;border:0.5pt solid #444;text-align:center">Prev Sem</th>':''}<th style="color:#fff;padding:6pt 7pt;font-size:9pt;border:0.5pt solid #444;text-align:center">Category</th><th style="color:#fff;padding:6pt 7pt;font-size:9pt;border:0.5pt solid #444">Deficits</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+  function wCard(s){
+    const suggs=getSugg(s,th,cr);const catBg={highrisk:'#B91C1C',lessrisk:'#B45309',satisf:'#15803D',topper:'#92400E'};const catLabel={highrisk:'At High Risk',lessrisk:'At Less Risk',satisf:'Satisfactory',topper:'Potential Topper'};
+    const ia_c=s.absent?'#B91C1C':s.ia_v>=th.tIA?'#15803D':s.ia_v<10?'#B91C1C':'#B45309';const att_c=s.att>=th.tAtt?'#15803D':s.att<50?'#B91C1C':'#B45309';const tut_c=s.tut_v>=th.tTut?'#15803D':s.tut_v<15?'#B91C1C':'#B45309';const prev_c=s.prev===null?'#9CA3AF':s.prev>=th.tPrev?'#15803D':'#B91C1C';
+    const defHtml=s.fails.length?s.fails.map(f=>`<span style="display:inline-block;background:#FEF2F2;color:#B91C1C;border:1px solid #FCA5A5;font-size:8pt;padding:2pt 6pt;border-radius:3pt;margin:2pt">${f}</span>`).join(''):'<span style="display:inline-block;background:#F0FDF4;color:#15803D;border:1px solid #86EFAC;font-size:8pt;padding:2pt 6pt;border-radius:3pt">✓ All minimum criteria met</span>';
+    const sugHtml=suggs.map((sg,i)=>`<div style="display:flex;gap:10pt;background:${sg.p?'#FEF2F2':sg.g?'#F0FDF4':'#F9FAFB'};padding:7pt 10pt;border-radius:5pt;margin-bottom:5pt;border-left:3pt solid ${sg.p?'#B91C1C':sg.g?'#16A34A':'#D1D5DB'}"><span style="font-family:'Libre Baskerville',Georgia,serif;font-size:14pt;color:#7B1E2E;opacity:.6;min-width:14pt;line-height:1.3">${i+1}</span><span style="font-size:9.5pt;color:#1F2937;line-height:1.6">${sg.t}</span></div>`).join('');
+    const sc=(bg,c,val,lbl)=>`<td style="padding:10pt;text-align:center;border-right:1px solid #E5E7EB;background:${bg}"><div style="font-size:16pt;font-weight:700;color:${c};font-family:Georgia,serif;line-height:1">${val}</div><div style="font-size:8pt;color:#6B7280;text-transform:uppercase;margin-top:4pt">${lbl}</div></td>`;
+    const scoreCols=[sc(s.absent?'#FEF2F2':s.ia_v>=th.tIA?'#F0FDF4':'#FEF2F2',ia_c,s.absent?'Absent':s.ia_v+'/'+th.mIA,'IA Marks'),sc(s.att>=th.tAtt?'#F0FDF4':'#FEF2F2',att_c,s.att+'%','Attendance')];
+    if(m.useTut)scoreCols.push(sc(s.tut_v>=th.tTut?'#F0FDF4':'#FEF2F2',tut_c,s.tut_v+'/'+th.mTut,'Tutorial'));
+    if(m.usePrev)scoreCols.push(sc(s.prev===null?'#F9FAFB':s.prev>=th.tPrev?'#F0FDF4':'#FEF2F2',prev_c,s.prev!==null?s.prev+'/'+th.mPrev:'—','Prev Sem'));
+    return`<div style="border:1px solid #E5E7EB;border-radius:8pt;overflow:hidden;margin-bottom:12pt;page-break-inside:avoid;font-family:Arial,sans-serif"><table style="border-collapse:collapse;width:100%"><tr><td style="background:#1A1A2E;padding:10pt 14pt;width:70%"><div style="font-weight:700;color:#fff;font-size:12pt">${s.sl}.&nbsp; ${s.name}</div><div style="color:rgba(255,255,255,.45);font-size:8.5pt;font-family:monospace;margin-top:2pt">${s.usn}</div></td><td style="background:${catBg[s.cat]};padding:10pt 14pt;font-size:10pt;font-weight:700;color:#fff;text-align:center;width:30%">${catLabel[s.cat]}</td></tr></table><table style="border-collapse:collapse;width:100%;border-bottom:1px solid #E5E7EB"><tr>${scoreCols.join('')}</tr></table><div style="padding:12pt 14pt"><div style="font-size:9pt;font-weight:700;text-transform:uppercase;letter-spacing:0.6pt;color:#6B7280;margin-bottom:6pt">Performance vs Minimum Thresholds</div><div style="margin-bottom:12pt">${defHtml}</div><div style="font-size:9pt;font-weight:700;text-transform:uppercase;letter-spacing:0.6pt;color:#6B7280;margin-bottom:8pt">Faculty Recommendations</div>${sugHtml}</div></div>`;
+  }
+  const sH=(t,c)=>`<h2 style="font-family:Georgia,serif;font-size:14pt;color:${c};margin:20pt 0 6pt;padding-bottom:4pt;border-bottom:2pt solid ${c};page-break-after:avoid">${t}</h2>`;
+  const iB=(t,c,bg)=>`<div style="background:${bg};border-left:4pt solid ${c};padding:8pt 12pt;font-size:9.5pt;color:${c};margin-bottom:10pt;border-radius:4pt;line-height:1.6;font-family:Arial,sans-serif">${t}</div>`;
+  const sumRow=[['High Risk',hr.length,'#B91C1C','#FEF2F2'],['Less Risk',lr.length,'#B45309','#FFFBEB'],['Satisfactory',sf.length,'#15803D','#F0FDF4'],['Toppers',tp.length,'#92400E','#FEFCE8'],['Total',N,'#1D4ED8','#EFF6FF']].map(([l,c,cl,bg])=>`<td style="text-align:center;padding:14pt 8pt;background:${bg};border:1pt solid #E5E7EB;width:20%"><div style="font-size:26pt;font-weight:700;color:${cl};font-family:Georgia,serif;line-height:1">${c}</div><div style="font-size:8pt;font-weight:700;color:${cl};text-transform:uppercase;margin-top:4pt">${l}</div><div style="font-size:8pt;color:#6B7280;margin-top:2pt">${pct(c)}</div></td>`).join('');
+
+  const doc=`<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"><title>Report</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>90</w:Zoom></w:WordDocument></xml><![endif]--><style>@page{size:595.3pt 841.9pt;margin:50pt 50pt 60pt 50pt}body{font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#111;margin:0;padding:0;line-height:1.5}.pb{page-break-before:always}</style></head><body>
+  ${m.mentorRemarks?`<div style="background:#EFF6FF;border-left:4pt solid #3B82F6;padding:10pt 14pt;font-family:Arial,sans-serif;font-size:10pt;color:#1E40AF;margin-bottom:12pt;border-radius:4pt"><strong>🗒️ Mentor Remarks:</strong> ${m.mentorRemarks}</div>`:''}
+  <div style="background:#7B1E2E;padding:16pt 22pt;margin-bottom:4pt;border-radius:8pt">
+    <div style="font-size:9pt;color:rgba(255,255,255,.6);margin-bottom:4pt">HKBK College of Engineering, No.22/1, Nagawara, Bengaluru - 560045 · AcademiQ Student Performance Portal</div>
+    <div style="font-family:Georgia,serif;font-size:20pt;color:#fff;margin-bottom:4pt">${m.sect}${m.subN?' — '+m.subN:''}</div>
+    <div style="color:rgba(255,255,255,.5);font-size:11pt;margin-bottom:10pt">${m.dept} | ${m.sem} | ${m.yr}</div>
+    <table style="border:none;width:100%"><tr>
+      <td style="border:none;font-size:8.5pt;color:rgba(255,255,255,.5);padding:1pt 20pt 1pt 0">Assessment: <strong style="color:#E8AD52">${m.ia}</strong></td>
+      <td style="border:none;font-size:8.5pt;color:rgba(255,255,255,.5);padding:1pt 20pt 1pt 0">Faculty: <strong style="color:#fff">${m.fac}</strong>${m.desig?' — '+m.desig:''}</td>
+      <td style="border:none;font-size:8.5pt;color:rgba(255,255,255,.5);padding:1pt 20pt 1pt 0">Generated by: <strong style="color:#fff">${m.byName}</strong></td>
+      <td style="border:none;font-size:8.5pt;color:rgba(255,255,255,.5);padding:1pt 0">Date: <strong style="color:#fff">${m.date}</strong></td>
+    </tr></table>
+  </div>
+  <div style="height:4px;background:linear-gradient(90deg,#7B1E2E 0%,#C9913A 30%,#E8AD52 50%,#C9913A 70%,#7B1E2E 100%);margin-bottom:12pt"></div>
+  <table style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;margin:10pt 0"><tr>${sumRow}</tr></table>
+  ${sH('Complete Student List — All '+N+' Students (Ascending Order by Sl.No)','#1A1A2E')}${wTbl(cl)}
+  <div class="pb"></div>
+  ${sH('Section A — Students Likely to Fail (At High Risk) ['+hr.length+' students]','#B91C1C')}
+  ${iB(`Rule: Any one of — Att &lt; ${cr.hr.att}% OR IA &lt; ${cr.hr.ia}/${th.mIA}${m.useTut?' OR Tutorial &lt; '+cr.hr.tut+'/'+th.mTut:' (Tutorial not used)'}. These students face the highest probability of failing the final University examination.`,'#7F1D1D','#FEF2F2')}${wTbl(hr)}
+  ${sH('Section B — Students At Less Risk ['+lr.length+' students]','#B45309')}
+  ${iB(`Rule: Any one of — Att &lt; ${cr.lr.att}% OR IA &lt; ${cr.lr.ia}/${th.mIA}${m.useTut?' OR Tutorial &lt; '+cr.lr.tut+'/'+th.mTut:' (Tutorial not used)'}. Targeted support can prevent failure.`,'#78350F','#FFFBEB')}${wTbl(lr)}
+  ${sH('Section C — Satisfactory Students ['+sf.length+' students]','#15803D')}
+  ${iB(`Rule: Att ≥ ${cr.sf.att}% AND IA ≥ ${cr.sf.ia}/${th.mIA}${m.useTut?' AND Tutorial ≥ '+cr.sf.tut+'/'+th.mTut:' (Tutorial not used)'}. On track — encourage improvement for distinction.`,'#14532D','#F0FDF4')}${wTbl(sf)}
+  ${sH('Section D — Potential Toppers ['+tp.length+' students]','#92400E')}
+  ${iB(tp.length===0?`No student currently meets topper criteria (Att ≥ ${cr.tp.att}%, IA ≥ ${cr.tp.ia}/${th.mIA}${m.useTut?', Tutorial ≥ '+cr.tp.tut+'/'+th.mTut:''}).`:`Rule: Att ≥ ${cr.tp.att}% AND IA ≥ ${cr.tp.ia}/${th.mIA}${m.useTut?' AND Tutorial ≥ '+cr.tp.tut+'/'+th.mTut:''}. These ${tp.length} student(s) are positioned to excel.`,'#78350F','#FEFCE8')}${wTbl(tp)}
+  <div class="pb"></div>
+  ${sH('Individual Student Profiles — Scores, Deficits & Faculty Suggestions','#1A1A2E')}
+  ${iB('Each profile shows individual scores, shortfalls against minimum thresholds, and personalised faculty recommendations. Listed in ascending serial number order.','#1E40AF','#EFF6FF')}
+  ${cl.map(s=>wCard(s)).join('')}
+  ${aiTxt?sH('Faculty Action Plan (AI Generated)','#1A1A2E')+'<div style="background:#1A1A2E;padding:16pt 18pt;font-family:Arial,sans-serif;font-size:9.5pt;color:#E0E0E0;line-height:1.9;white-space:pre-wrap;border-radius:6pt">'+aiTxt+'</div>':''}
+  <div style="margin-top:24pt;padding-top:8pt;border-top:0.5pt solid #D1D5DB;font-size:8pt;color:#9CA3AF;text-align:center;font-family:Arial,sans-serif">HKBK College of Engineering, Bengaluru · AcademiQ Portal · ${m.date} · Generated by ${m.byName} (${ROLE_LABEL[m.byRole]||m.byRole})</div>
+  </body></html>`;
+
+  const blob=new Blob(['\ufeff'+doc],{type:'application/msword;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${(m.sect||'Section').replace(/\s+/g,'_')}_${m.ia}_Report.doc`;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+
+
+/* ═══ DOWNLOAD AT-RISK / NEED SUPPORT LISTS ══════════════════ */
+function dlAtRiskList(sec){
+  const s=sec||CU?.section;if(!s)return;
+  const cfg=getSubCfg(s),sc=getSecCfg(s);
+  const rpts=cfg.map((_,i)=>({sub:cfg[i],rpt:getRpt(s,i)})).filter(x=>x.rpt&&x.sub.name);
+  if(!rpts.length){alert('No subject reports available for this section.');return;}
+  const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  // Per-subject high-risk tables
+  const subSections=rpts.map(({sub,rpt})=>{
+    const hr=rpt.classified.filter(x=>x.cat==='highrisk');
+    if(!hr.length)return`<div style="margin-bottom:18pt"><h3 style="font-family:Georgia,serif;font-size:12pt;color:#B91C1C;margin:0 0 6pt;border-bottom:1.5pt solid #B91C1C;padding-bottom:3pt">${sub.name} (${sub.code||'—'})</h3><p style="font-size:9pt;color:#15803D;padding:8pt 12pt;background:#F0FDF4;border-radius:4pt">✅ No students at high risk for this subject.</p></div>`;
+    const rows=hr.map((st,i)=>{const bg=i%2===0?'#FFF':'#FEF2F2';return`<tr><td style="background:${bg};padding:5pt 8pt;font-size:9pt;text-align:center;border:.5pt solid #E5E7EB;font-weight:700;color:#6B7280">${st.sl}</td><td style="background:${bg};padding:5pt 8pt;font-size:9pt;font-weight:700;border:.5pt solid #E5E7EB">${st.name}</td><td style="background:${bg};padding:5pt 8pt;font-size:9pt;font-family:monospace;border:.5pt solid #E5E7EB">${st.usn}</td><td style="background:${bg};padding:5pt 8pt;font-size:9pt;text-align:center;border:.5pt solid #E5E7EB;color:#B91C1C;font-weight:700">${st.absent?'Absent':st.ia_v+'/'+rpt.meta.th.mIA}</td><td style="background:${bg};padding:5pt 8pt;font-size:9pt;text-align:center;border:.5pt solid #E5E7EB;color:#B91C1C;font-weight:700">${st.att}%</td><td style="background:${bg};padding:5pt 8pt;font-size:8.5pt;border:.5pt solid #E5E7EB;color:#B91C1C">${st.fails.join(', ')||'—'}</td></tr>`;}).join('');
+    return`<div style="margin-bottom:18pt"><h3 style="font-family:Georgia,serif;font-size:12pt;color:#B91C1C;margin:0 0 6pt;border-bottom:1.5pt solid #B91C1C;padding-bottom:3pt">${sub.name} (${sub.code||'—'}) — ${hr.length} student${hr.length>1?'s':''} at High Risk</h3><table style="border-collapse:collapse;width:100%;font-family:Arial"><thead><tr style="background:#7F1D1D"><th style="color:#fff;padding:5pt 8pt;font-size:8.5pt;border:.5pt solid #444;text-align:center">#</th><th style="color:#fff;padding:5pt 8pt;font-size:8.5pt;border:.5pt solid #444">Student Name</th><th style="color:#fff;padding:5pt 8pt;font-size:8.5pt;border:.5pt solid #444">USN</th><th style="color:#fff;padding:5pt 8pt;font-size:8.5pt;border:.5pt solid #444;text-align:center">IA Marks</th><th style="color:#fff;padding:5pt 8pt;font-size:8.5pt;border:.5pt solid #444;text-align:center">Att%</th><th style="color:#fff;padding:5pt 8pt;font-size:8.5pt;border:.5pt solid #444">Deficits</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }).join('');
+  const doc=`<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"><style>@page{size:595.3pt 841.9pt;margin:45pt}body{font-family:Arial;font-size:10pt;color:#111}</style></head><body>
+  <div style="background:#7F1D1D;padding:14pt 20pt;margin-bottom:12pt;border-radius:6pt"><div style="font-family:Georgia,serif;font-size:18pt;color:#fff">⚠️ Section ${s} — Likely to Fail Students (High Risk)</div><div style="color:rgba(255,255,255,.55);font-size:9pt;margin-top:4pt">HKBK College of Engineering · AcademiQ Portal · ${sc.dept||''} · ${sc.sem||''} · ${sc.year||'2025-26'} · ${today}</div></div>
+  <div style="background:#FEF2F2;border-left:4pt solid #B91C1C;padding:10pt 14pt;font-size:9.5pt;color:#7F1D1D;margin-bottom:14pt;border-radius:4pt">These students are classified as <strong>High Risk</strong> — they have failed to meet minimum thresholds in Attendance, IA Marks, or Tutorial (if applicable) in at least one subject. Immediate intervention is recommended.</div>
+  ${subSections}
+  <div style="margin-top:20pt;padding-top:8pt;border-top:.5pt solid #D1D5DB;font-size:8pt;color:#9CA3AF;text-align:center">HKBK College of Engineering · AcademiQ Portal · ${today}</div>
+  </body></html>`;
+  const blob=new Blob(['\ufeff'+doc],{type:'application/msword;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Section_${s}_Likely_to_Fail_List.doc`;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+
+function dlNeedSupportList(sec){
+  const s=sec||CU?.section;if(!s)return;
+  const cfg=getSubCfg(s),sc=getSecCfg(s);
+  const rpts=cfg.map((_,i)=>({sub:cfg[i],rpt:getRpt(s,i)})).filter(x=>x.rpt&&x.sub.name);
+  if(!rpts.length){alert('No subject reports available for this section.');return;}
+  const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  // Per-subject less-risk tables
+  const subSections=rpts.map(({sub,rpt})=>{
+    const lr=rpt.classified.filter(x=>x.cat==='lessrisk');
+    if(!lr.length)return`<div style="margin-bottom:18pt"><h3 style="font-family:Georgia,serif;font-size:12pt;color:#B45309;margin:0 0 6pt;border-bottom:1.5pt solid #B45309;padding-bottom:3pt">${sub.name} (${sub.code||'—'})</h3><p style="font-size:9pt;color:#15803D;padding:8pt 12pt;background:#F0FDF4;border-radius:4pt">✅ No students need additional support for this subject.</p></div>`;
+    const rows=lr.map((st,i)=>{const bg=i%2===0?'#FFF':'#FFFBEB';return`<tr><td style="background:${bg};padding:5pt 8pt;font-size:9pt;text-align:center;border:.5pt solid #E5E7EB;font-weight:700;color:#6B7280">${st.sl}</td><td style="background:${bg};padding:5pt 8pt;font-size:9pt;font-weight:700;border:.5pt solid #E5E7EB">${st.name}</td><td style="background:${bg};padding:5pt 8pt;font-size:9pt;font-family:monospace;border:.5pt solid #E5E7EB">${st.usn}</td><td style="background:${bg};padding:5pt 8pt;font-size:9pt;text-align:center;border:.5pt solid #E5E7EB;color:#B45309;font-weight:700">${st.absent?'Absent':st.ia_v+'/'+rpt.meta.th.mIA}</td><td style="background:${bg};padding:5pt 8pt;font-size:9pt;text-align:center;border:.5pt solid #E5E7EB;color:#B45309;font-weight:700">${st.att}%</td><td style="background:${bg};padding:5pt 8pt;font-size:8.5pt;border:.5pt solid #E5E7EB;color:#B45309">${st.fails.join(', ')||'—'}</td></tr>`;}).join('');
+    return`<div style="margin-bottom:18pt"><h3 style="font-family:Georgia,serif;font-size:12pt;color:#B45309;margin:0 0 6pt;border-bottom:1.5pt solid #B45309;padding-bottom:3pt">${sub.name} (${sub.code||'—'}) — ${lr.length} student${lr.length>1?'s':''} need support</h3><table style="border-collapse:collapse;width:100%;font-family:Arial"><thead><tr style="background:#78350F"><th style="color:#fff;padding:5pt 8pt;font-size:8.5pt;border:.5pt solid #444;text-align:center">#</th><th style="color:#fff;padding:5pt 8pt;font-size:8.5pt;border:.5pt solid #444">Student Name</th><th style="color:#fff;padding:5pt 8pt;font-size:8.5pt;border:.5pt solid #444">USN</th><th style="color:#fff;padding:5pt 8pt;font-size:8.5pt;border:.5pt solid #444;text-align:center">IA Marks</th><th style="color:#fff;padding:5pt 8pt;font-size:8.5pt;border:.5pt solid #444;text-align:center">Att%</th><th style="color:#fff;padding:5pt 8pt;font-size:8.5pt;border:.5pt solid #444">Deficits</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }).join('');
+  const doc=`<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"><style>@page{size:595.3pt 841.9pt;margin:45pt}body{font-family:Arial;font-size:10pt;color:#111}</style></head><body>
+  <div style="background:#78350F;padding:14pt 20pt;margin-bottom:12pt;border-radius:6pt"><div style="font-family:Georgia,serif;font-size:18pt;color:#fff">🔶 Section ${s} — Students Needing Support (Less Risk)</div><div style="color:rgba(255,255,255,.55);font-size:9pt;margin-top:4pt">HKBK College of Engineering · AcademiQ Portal · ${sc.dept||''} · ${sc.sem||''} · ${sc.year||'2025-26'} · ${today}</div></div>
+  <div style="background:#FFFBEB;border-left:4pt solid #B45309;padding:10pt 14pt;font-size:9.5pt;color:#78350F;margin-bottom:14pt;border-radius:4pt">These students are classified as <strong>Less Risk / Need Support</strong> — they are borderline and need targeted intervention. Modest improvement in any one or two areas can move them to Satisfactory.</div>
+  ${subSections}
+  <div style="margin-top:20pt;padding-top:8pt;border-top:.5pt solid #D1D5DB;font-size:8pt;color:#9CA3AF;text-align:center">HKBK College of Engineering · AcademiQ Portal · ${today}</div>
+  </body></html>`;
+  const blob=new Blob(['\ufeff'+doc],{type:'application/msword;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Section_${s}_Need_Support_List.doc`;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+
+/* ═══ FACULTY SUBJECT REPORT WORD DOWNLOAD ═══════════════════ */
+function dlSubjectReportWord(sec,idx){
+  const s=sec||CU?.section;if(!s)return;
+  const rpt=getRpt(s,idx);if(!rpt){alert('No report found for this subject.');return;}
+  const cfg=getSubCfg(s),sub=cfg[idx]||{name:'Subject',code:''};
+  const sc=getSecCfg(s);
+  const m=rpt.meta,cl=rpt.classified,N=m.N,th=m.th,cr=m.cr||{hr:{att:50,ia:10,tut:15},lr:{att:50,ia:22,tut:25},sf:{att:50,ia:22,tut:25},tp:{att:75,ia:40,tut:40}};
+  const hr=cl.filter(x=>x.cat==='highrisk'),lr=cl.filter(x=>x.cat==='lessrisk'),sf=cl.filter(x=>x.cat==='satisf'),tp=cl.filter(x=>x.cat==='topper');
+  const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const pct=n=>N?((n/N)*100).toFixed(0)+'%':'0%';
+  const catColor={highrisk:'#B91C1C',lessrisk:'#B45309',satisf:'#15803D',topper:'#92400E'};
+  const catLabel={highrisk:'High Risk',lessrisk:'Less Risk',satisf:'Satisfactory',topper:'Topper'};
+  const wTblS=(students,title,color)=>{
+    if(!students.length)return`<p style="font-size:9pt;color:#15803D;padding:8pt 12pt;background:#F0FDF4;border-radius:4pt;margin:4pt 0 14pt">✅ No students in this category.</p>`;
+    const rows=students.map((st,i)=>{const bg=i%2===0?'#FFF':'#F9FAFB';return`<tr><td style="background:${bg};padding:5pt 7pt;font-size:9pt;text-align:center;border:.5pt solid #E5E7EB;font-weight:700;color:#6B7280">${st.sl}</td><td style="background:${bg};padding:5pt 7pt;font-size:9pt;font-weight:700;border:.5pt solid #E5E7EB">${st.name}<br><span style="font-size:7.5pt;color:#9CA3AF;font-weight:normal;font-family:monospace">${st.usn}</span></td><td style="background:${bg};padding:5pt 7pt;font-size:9pt;text-align:center;border:.5pt solid #E5E7EB;color:${st.absent?'#B91C1C':st.ia_v>=th.tIA?'#15803D':'#B91C1C'};font-weight:700">${st.absent?'Absent':st.ia_v+'/'+th.mIA}</td><td style="background:${bg};padding:5pt 7pt;font-size:9pt;text-align:center;border:.5pt solid #E5E7EB;color:${st.att>=th.tAtt?'#15803D':'#B91C1C'};font-weight:700">${st.att}%</td><td style="background:${bg};padding:5pt 7pt;font-size:8.5pt;border:.5pt solid #E5E7EB;color:${st.fails.length?'#B91C1C':'#15803D'}">${st.fails.join(', ')||'All clear'}</td></tr>`;}).join('');
+    return`<table style="border-collapse:collapse;width:100%;font-family:Arial;margin-bottom:14pt"><thead><tr style="background:${color}"><th style="color:#fff;padding:5pt 7pt;font-size:8.5pt;border:.5pt solid #444;text-align:center">#</th><th style="color:#fff;padding:5pt 7pt;font-size:8.5pt;border:.5pt solid #444">Student</th><th style="color:#fff;padding:5pt 7pt;font-size:8.5pt;border:.5pt solid #444;text-align:center">IA Marks</th><th style="color:#fff;padding:5pt 7pt;font-size:8.5pt;border:.5pt solid #444;text-align:center">Att%</th><th style="color:#fff;padding:5pt 7pt;font-size:8.5pt;border:.5pt solid #444">Deficits</th></tr></thead><tbody>${rows}</tbody></table>`;
+  };
+  const doc=`<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"><style>@page{size:595.3pt 841.9pt;margin:45pt}body{font-family:Arial;font-size:10pt;color:#111}</style></head><body>
+  <div style="background:#7B1E2E;padding:14pt 20pt;margin-bottom:12pt;border-radius:6pt"><div style="font-family:Georgia,serif;font-size:18pt;color:#fff">Section ${s} — ${sub.name} (${sub.code||'—'})</div><div style="color:rgba(255,255,255,.55);font-size:9pt;margin-top:4pt">HKBK College of Engineering · ${m.dept||sc.dept||''} · ${m.sem||sc.sem||''} · ${m.yr||sc.year||'2025-26'} · Faculty: ${m.fac||'—'} · ${today}</div></div>
+  <table style="border-collapse:collapse;width:100%;margin-bottom:14pt"><tr>
+   <td style="background:#FEF2F2;padding:10pt;text-align:center;border:1pt solid #E5E7EB"><span style="font-size:22pt;font-weight:700;color:#B91C1C">${hr.length}</span><br><span style="font-size:8pt;color:#B91C1C;font-weight:700">HIGH RISK (${pct(hr.length)})</span></td>
+   <td style="background:#FFFBEB;padding:10pt;text-align:center;border:1pt solid #E5E7EB"><span style="font-size:22pt;font-weight:700;color:#B45309">${lr.length}</span><br><span style="font-size:8pt;color:#B45309;font-weight:700">LESS RISK (${pct(lr.length)})</span></td>
+   <td style="background:#F0FDF4;padding:10pt;text-align:center;border:1pt solid #E5E7EB"><span style="font-size:22pt;font-weight:700;color:#15803D">${sf.length}</span><br><span style="font-size:8pt;color:#15803D;font-weight:700">SATISFACTORY (${pct(sf.length)})</span></td>
+   <td style="background:#FEFCE8;padding:10pt;text-align:center;border:1pt solid #E5E7EB"><span style="font-size:22pt;font-weight:700;color:#92400E">${tp.length}</span><br><span style="font-size:8pt;color:#92400E;font-weight:700">TOPPERS (${pct(tp.length)})</span></td>
+   <td style="background:#EFF6FF;padding:10pt;text-align:center;border:1pt solid #E5E7EB"><span style="font-size:22pt;font-weight:700;color:#1D4ED8">${N}</span><br><span style="font-size:8pt;color:#1D4ED8;font-weight:700">TOTAL</span></td>
+  </tr></table>
+  <h2 style="font-family:Georgia,serif;font-size:12pt;color:#B91C1C;border-bottom:1.5pt solid #B91C1C;padding-bottom:3pt;margin:0 0 6pt">⚠️ High Risk Students — Likely to Fail [${hr.length}]</h2>
+  ${wTblS(hr,'High Risk Students','#7F1D1D')}
+  <h2 style="font-family:Georgia,serif;font-size:12pt;color:#B45309;border-bottom:1.5pt solid #B45309;padding-bottom:3pt;margin:0 0 6pt">🔶 Less Risk Students — Need Support [${lr.length}]</h2>
+  ${wTblS(lr,'Less Risk Students','#78350F')}
+  <h2 style="font-family:Georgia,serif;font-size:12pt;color:#15803D;border-bottom:1.5pt solid #15803D;padding-bottom:3pt;margin:0 0 6pt">✅ Satisfactory Students [${sf.length}]</h2>
+  ${wTblS(sf,'Satisfactory Students','#14532D')}
+  <h2 style="font-family:Georgia,serif;font-size:12pt;color:#92400E;border-bottom:1.5pt solid #92400E;padding-bottom:3pt;margin:0 0 6pt">🏆 Topper Students [${tp.length}]</h2>
+  ${wTblS(tp,'Topper Students','#78350F')}
+  <div style="margin-top:20pt;padding-top:8pt;border-top:.5pt solid #D1D5DB;font-size:8pt;color:#9CA3AF;text-align:center">HKBK College of Engineering · AcademiQ Portal · ${today}</div>
+  </body></html>`;
+  const blob=new Blob(['\ufeff'+doc],{type:'application/msword;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Section_${s}_${(sub.name||'Subject').replace(/\s+/g,'_')}_Report.doc`;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+
+
+function renderCredentials(){
+  const BRANCHES=['ISE','CSE','ME','ECE','AIML','Physics','Chemistry','Mathematics','Humanities'];
+  const SECTIONS=['A','B','C','D','E','F','G','H','I','J','K','L','M','N'];
+  const cred=(u,p,role)=>`<div class="cred-row"><div><div class="cred-user">${u}</div><div class="cred-pass">${p}</div></div><span class="cred-role ${role}">${role.replace('r-','')}</span></div>`;
+  document.getElementById('hod-creds').innerHTML=BRANCHES.map(b=>cred(`HOD(${b})`,`hod${b.toLowerCase()}@hkbk`,'r-hod')).join('');
+  document.getElementById('ct-creds').innerHTML=SECTIONS.map(s=>cred(`ClassTeacher(${s})`,`ct${s.toLowerCase()}@hkbk`,'r-ct')).join('');
+  document.getElementById('sf-creds').innerHTML=SECTIONS.map(s=>cred(`SubjectFaculty(${s})`,`sf${s.toLowerCase()}@hkbk`,'r-fac')).join('');
+}
+
+function downloadCredsPDF(){
+  const BRANCHES=['ISE','CSE','ME','ECE','AIML','Physics','Chemistry','Mathematics','Humanities'];
+  const SECTIONS=['A','B','C','D','E','F','G','H','I','J','K','L','M','N'];
+  const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const row=(u,p,role,color)=>`<tr><td style="padding:6pt 10pt;font-size:9.5pt;font-weight:700;border:0.5pt solid #E5E7EB">${u}</td><td style="padding:6pt 10pt;font-size:9pt;font-family:monospace;border:0.5pt solid #E5E7EB">${p}</td><td style="padding:6pt 10pt;font-size:9pt;text-align:center;border:0.5pt solid #E5E7EB"><span style="color:${color};font-weight:700">${role}</span></td></tr>`;
+  const tblHdr='<thead><tr style="background:#1A1A2E"><th style="color:#fff;padding:6pt 10pt;font-size:9pt;border:0.5pt solid #444">Username</th><th style="color:#fff;padding:6pt 10pt;font-size:9pt;border:0.5pt solid #444">Password</th><th style="color:#fff;padding:6pt 10pt;font-size:9pt;border:0.5pt solid #444;text-align:center">Role</th></tr></thead>';
+  const sH=(t,c)=>`<h3 style="font-family:Georgia,serif;font-size:12pt;color:${c};margin:18pt 0 6pt;padding-bottom:3pt;border-bottom:1.5pt solid ${c}">${t}</h3>`;
+
+  const doc=`<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"><title>HKBK AcademiQ Credentials</title><style>@page{size:595.3pt 841.9pt;margin:50pt 50pt 60pt 50pt}body{font-family:Arial,sans-serif;font-size:10pt;color:#111;margin:0;padding:0}</style></head><body>
+  <div style="background:#7B1E2E;padding:16pt 22pt;margin-bottom:14pt;border-radius:8pt">
+    <div style="font-family:Georgia,serif;font-size:18pt;color:#fff">HKBK AcademiQ Portal — User Credentials</div>
+    <div style="color:rgba(255,255,255,.5);font-size:10pt;margin-top:4pt">HKBK College of Engineering, No.22/1, Nagawara, Bengaluru - 560045</div>
+    <div style="color:rgba(255,255,255,.5);font-size:9pt;margin-top:2pt">Generated: ${today} · CONFIDENTIAL — Do not share publicly</div>
+  </div>
+  ${sH('Administrator','#1E40AF')}<table style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;margin:0 0 14pt">${tblHdr}<tbody>${row('admin','admin@hkbk2025','Administrator','#1E40AF')}</tbody></table>
+  ${sH('Heads of Department (HOD)','#5B21B6')}<table style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;margin:0 0 14pt">${tblHdr}<tbody>${BRANCHES.map(b=>row(`HOD(${b})`,`hod${b.toLowerCase()}@hkbk`,'HoD','#5B21B6')).join('')}</tbody></table>
+  ${sH('Class Teachers (Sections A–N)','#92400E')}<table style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;margin:0 0 14pt">${tblHdr}<tbody>${SECTIONS.map(s=>row(`ClassTeacher(${s})`,`ct${s.toLowerCase()}@hkbk`,'Class Teacher','#92400E')).join('')}</tbody></table>
+  ${sH('Subject Faculty (Sections A–N)','#065F46')}<table style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;margin:0 0 14pt">${tblHdr}<tbody>${SECTIONS.map(s=>row(`SubjectFaculty(${s})`,`sf${s.toLowerCase()}@hkbk`,'Subject Faculty','#065F46')).join('')}</tbody></table>
+  <div style="margin-top:20pt;padding:10pt 14pt;background:#FEF2F2;border-left:4pt solid #B91C1C;font-size:9pt;color:#7F1D1D;border-radius:4pt">⚠️ This credentials list is strictly confidential. Share individual credentials directly with the respective faculty member. Do not distribute this document publicly.</div>
+  </body></html>`;
+  const blob=new Blob(['\ufeff'+doc],{type:'application/msword;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='HKBK_AcademiQ_Credentials.doc';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+
+
+/* ═══ FEEDBACK ══════════════════════════════════════════════════ */
+let currentRating=0;
+function setRating(n){
+  currentRating=n;
+  document.querySelectorAll('.star').forEach((s,i)=>s.classList.toggle('active',i<n));
+}
+function submitFeedback(){
+  const name=document.getElementById('fb-name').value.trim()||CU?.n||'Anonymous';
+  const catEl=document.getElementById('fb-cat');
+  const cat=catEl?catEl.value:'General Feedback';
+  const msg=document.getElementById('fb-msg').value.trim();
+  if(!msg){alert('Please enter your feedback before submitting.');return;}
+  const fb={name,role:ROLE_LABEL[CU?.role]||'',cat,msg,rating:currentRating,date:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})};
+  const fbs=loadFeedbacks();fbs.unshift(fb);
+  try{localStorage.setItem('hkbk_aq_feedback',JSON.stringify(fbs.slice(0,50)));}catch(e){alert('Storage error — feedback could not be saved.');}
+  document.getElementById('fb-name').value='';
+  if(catEl)catEl.selectedIndex=0;
+  document.getElementById('fb-msg').value='';
+  setRating(0);
+  alert('✅ Thank you for your feedback! It has been submitted successfully.');
+  loadFeedback();
+}
+function loadFeedbacks(){try{const s=localStorage.getItem('hkbk_aq_feedback');if(s)return JSON.parse(s);}catch(e){}return[];}
+function loadFeedback(){
+  const fbs=loadFeedbacks();const el=document.getElementById('feedbackList');
+  if(!fbs.length){el.innerHTML='<div class="empty-state">No feedback submitted yet. Be the first to share your experience!</div>';return;}
+  el.innerHTML=fbs.map(fb=>`<div class="feedback-item">
+    <div class="feedback-item-header">
+      <div><div class="feedback-item-meta">${fb.name} <span style="font-weight:400;color:var(--ink3)">(${fb.role||'User'})</span> · ${fb.cat}</div></div>
+      <div style="text-align:right"><div class="feedback-stars">${'★'.repeat(fb.rating||0)+'☆'.repeat(5-(fb.rating||0))}</div><div class="feedback-item-date">${fb.date} ${fb.time||''}</div></div>
+    </div>
+    <div class="feedback-item-msg">${fb.msg}</div>
+  </div>`).join('');
+}
+
+
+/* ═══ SAMPLE EXCEL ══════════════════════════════════════════════ */
+function downloadSampleExcel(){
+  // Generate a sample matching Data_2.xlsx format
+  const rows=[
+    ['','','Academic Year : 2025-2026','','','',''],
+    ['','2nd semester ME','','','N section','',''],
+    ['','Subject Code :','[Enter Subject Code]','','','',''],
+    ['Sl No','USN','Name','IA1 Marks','Attendence %','Tutorial MarKs (Optional)','I st sem marks (Optional)'],
+    [1,'1HK25XX001','Student Name A',35,85,38,42],
+    [2,'1HK25XX002','Student Name B',18,72,22,30],
+    [3,'1HK25XX003','Student Name C','A',45,10,15],
+    [4,'1HK25XX004','Student Name D',42,92,45,48],
+    [5,'1HK25XX005','Student Name E',26,67,'',''],
+  ];
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='HKBK_Student_Data_Sample_Format.csv';a.click();
+}
+
+
+/* ═══ ADMIN CRED DOWNLOAD ═══════════════════════════════════════ */
+function downloadAdminCred(){
+  const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const doc=`<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"><title>HKBK AcademiQ Admin Credentials</title><style>@page{size:595.3pt 841.9pt;margin:70pt 70pt 70pt 70pt}body{font-family:Arial,sans-serif;font-size:11pt;color:#111;margin:0;padding:0}</style></head><body>
+  <div style="background:#1E40AF;padding:20pt 24pt;border-radius:8pt;margin-bottom:18pt">
+    <div style="font-family:Georgia,serif;font-size:20pt;color:#fff">HKBK AcademiQ — Administrator Credentials</div>
+    <div style="color:rgba(255,255,255,.6);font-size:10pt;margin-top:5pt">HKBK College of Engineering, No.22/1, Nagawara, Bengaluru - 560045</div>
+    <div style="color:rgba(255,255,255,.6);font-size:9pt;margin-top:3pt">Generated: ${today} · STRICTLY CONFIDENTIAL</div>
+  </div>
+  <div style="background:#FEF2F2;border:2pt solid #B91C1C;border-radius:8pt;padding:16pt 20pt;margin-bottom:18pt">
+    <div style="font-size:13pt;font-weight:700;color:#B91C1C;margin-bottom:10pt">⚠️ Administrator Login Credentials</div>
+    <table style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif">
+      <tr style="background:#1A1A2E"><th style="color:#fff;padding:8pt 12pt;font-size:10pt;border:1pt solid #444;text-align:left">Field</th><th style="color:#fff;padding:8pt 12pt;font-size:10pt;border:1pt solid #444;text-align:left">Value</th></tr>
+      <tr><td style="padding:8pt 12pt;font-size:11pt;font-weight:700;border:1pt solid #E5E7EB">Portal URL</td><td style="padding:8pt 12pt;font-size:11pt;border:1pt solid #E5E7EB">HKBK_AcademiQ.html (open in browser)</td></tr>
+      <tr style="background:#F9FAFB"><td style="padding:8pt 12pt;font-size:11pt;font-weight:700;border:1pt solid #E5E7EB">Username</td><td style="padding:8pt 12pt;font-size:11pt;font-family:monospace;border:1pt solid #E5E7EB;color:#1E40AF">admin</td></tr>
+      <tr><td style="padding:8pt 12pt;font-size:11pt;font-weight:700;border:1pt solid #E5E7EB">Password</td><td style="padding:8pt 12pt;font-size:11pt;font-family:monospace;border:1pt solid #E5E7EB;color:#B91C1C">admin@hkbk2025</td></tr>
+      <tr style="background:#F9FAFB"><td style="padding:8pt 12pt;font-size:11pt;font-weight:700;border:1pt solid #E5E7EB">Role</td><td style="padding:8pt 12pt;font-size:11pt;border:1pt solid #E5E7EB">Administrator</td></tr>
+      <tr><td style="padding:8pt 12pt;font-size:11pt;font-weight:700;border:1pt solid #E5E7EB">Permissions</td><td style="padding:8pt 12pt;font-size:11pt;border:1pt solid #E5E7EB">Full access — Generate Reports, View All Credentials, Download All Reports</td></tr>
+    </table>
+  </div>
+  <div style="background:#FFFBEB;border-left:4pt solid #F59E0B;padding:12pt 16pt;font-size:10pt;color:#78350F;border-radius:4pt;margin-bottom:14pt">
+    <strong>Important:</strong> This document contains administrator credentials for the HKBK AcademiQ Portal. Keep it strictly confidential. Do not share via email or messaging apps. Store securely. Change password periodically by modifying the portal HTML file.
+  </div>
+  <div style="text-align:center;font-size:9pt;color:#9CA3AF;margin-top:20pt">HKBK College of Engineering · AcademiQ Student Performance Portal · ${today}</div>
+  </body></html>`;
+  const blob=new Blob(['\ufeff'+doc],{type:'application/msword;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='HKBK_AcademiQ_ADMIN_Credentials_CONFIDENTIAL.doc';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+
+
+/* ═══ SUGGESTIONS ════════════════════════════════════════════════ */
+function getSugg(s,th,cr){
+  const ia=s.ia_v,tut=s.tut_v,ia2=s.ia2_v,hasIA2=s.hasIA2,hasTut=s.hasTut,suggs=[];
+  if(s.absent)suggs.push({t:'Appear for a make-up IA immediately. Being absent for the internal assessment is a serious academic concern that may affect university exam eligibility.',p:true});
+  else if(ia<cr.hr.ia)suggs.push({t:`IA 1 score of ${ia}/${th.mIA} is critically low. Seek one-on-one tutoring from the subject faculty immediately. Focus on fundamentals before attempting advanced problems.`,p:true});
+  else if(ia<th.tIA)suggs.push({t:`IA 1 score of ${ia}/${th.mIA} is below the minimum of ${th.tIA}. Revise key formulae and standard problem types daily.`,p:false});
+  else if(ia>=cr.tp.ia)suggs.push({t:`Excellent IA 1 performance of ${ia}/${th.mIA}. Maintain this momentum and attempt previous university exam papers.`,p:false,g:true});
+  else suggs.push({t:`IA 1 score of ${ia}/${th.mIA} is passing. Target ${Math.min(th.mIA,ia+8)}+ for best results.`,p:false});
+  if(hasIA2&&ia2!==null){if(ia2<cr.hr.ia)suggs.push({t:`IA 2 score of ${ia2}/${th.mIA} is critically low. Immediate revision and one-on-one support is needed before the final exam.`,p:true});else if(ia2<th.tIA)suggs.push({t:`IA 2 score of ${ia2}/${th.mIA} is below minimum. Focus on weak areas identified in IA 1 and IA 2 before the semester exam.`,p:false});else if(ia2>=cr.tp.ia)suggs.push({t:`Strong IA 2 performance (${ia2}/${th.mIA}). Use this momentum to prepare well for the final university exam.`,p:false,g:true});else suggs.push({t:`IA 2 score of ${ia2}/${th.mIA} is passing. Focus on areas of improvement noted in both IAs.`,p:false});}
+  if(s.att<40)suggs.push({t:`Attendance of ${s.att}% is critically low — risk of exam debarment. Must attend ALL remaining classes.`,p:true});
+  else if(s.att<65)suggs.push({t:`Attendance of ${s.att}% must urgently reach 80%. Draw up an attendance recovery plan with the class teacher immediately.`,p:true});
+  else if(s.att<th.tAtt)suggs.push({t:`Attendance of ${s.att}% is below ${th.tAtt}%. Avoid any further absences.`,p:false});
+  else if(s.att>=90)suggs.push({t:`Excellent attendance of ${s.att}%. This consistency builds strong conceptual understanding. Continue this discipline.`,p:false,g:true});
+  else suggs.push({t:`Good attendance of ${s.att}%. Maintain regularity for the rest of the semester.`,p:false});
+  if(useTut()){
+    if(tut<cr.hr.tut)suggs.push({t:`Tutorial marks of ${tut}/${th.mTut} are critically low. Participate in every tutorial and submit all pending assignments.`,p:true});
+    else if(tut<th.tTut)suggs.push({t:`Tutorial marks of ${tut}/${th.mTut} are below the minimum of ${th.tTut}. Engage more seriously in sessions.`,p:false});
+    else if(tut>=cr.tp.tut)suggs.push({t:`Strong tutorial performance of ${tut}/${th.mTut}. Use this strength to prepare structured notes for the final exam.`,p:false,g:true});
+    else suggs.push({t:`Tutorial marks of ${tut}/${th.mTut} are satisfactory. Aim for ${Math.min(th.mTut,tut+10)}+ by improving assignment quality.`,p:false});
+  }
+  if(usePrev()&&s.prev!==null){
+    if(s.prev<10)suggs.push({t:`1st Semester marks of ${s.prev}/${th.mPrev} indicate serious fundamental gaps. Revisiting prerequisite topics is essential.`,p:true});
+    else if(s.prev<th.tPrev)suggs.push({t:`1st Semester marks of ${s.prev}/${th.mPrev} are below passing. Arrange peer tutoring to strengthen the foundation.`,p:false});
+    else if(s.prev>=40)suggs.push({t:`Strong 1st Semester foundation (${s.prev}/${th.mPrev}). Channel this knowledge to excel in current subjects.`,p:false,g:true});
+  }
+  if(s.cat==='highrisk')suggs.push({t:'PRIORITY: Schedule an urgent personal counselling session. Parent/guardian communication is strongly recommended. Track progress weekly.',p:true});
+  if(s.cat==='lessrisk')suggs.push({t:'Borderline student — a modest improvement in any two areas can move this student to Satisfactory. Monitor closely.',p:false});
+  if(s.cat==='topper')suggs.push({t:'Topper candidate — encourage participation in seminars and advanced problem-solving workshops.',p:false,g:true});
+  return suggs;
+}
+
+
+
+</script>
+</body>
+</html>
